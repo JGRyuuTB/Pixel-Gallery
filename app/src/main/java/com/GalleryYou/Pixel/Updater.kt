@@ -20,6 +20,7 @@ import javax.net.ssl.SSLException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import com.GalleryYou.Pixel.core.Native
 
 /** Muda muda muda: nada de código muerto */
 object UpdateConfig {
@@ -127,7 +128,20 @@ class Updater(context: Context) {
                     return@withContext
                 }
                 if (conn.responseCode != 200) throw IllegalStateException("HTTP ${conn.responseCode}")
-                val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                val text = conn.inputStream.bufferedReader().use { it.readText() }
+                val parsed = if (Native.ok) Native.parseRelease(text) else null
+                if (parsed != null) {
+                    // Núcleo Rust: versión, notas, apk y tamaño en una pasada
+                    val (remoteR, notesR, urlR, sizeR) = parsed
+                    if (!isNewer(remoteR, currentVersion) || urlR.isEmpty()) {
+                        state = UpdateState.UpToDate
+                        return@withContext
+                    }
+                    state = UpdateState.Available(UpdateInfo(remoteR, notesR, urlR, sizeR.toLongOrNull() ?: 0L))
+                    dialogVisible = true
+                    return@withContext
+                }
+                val json = JSONObject(text)
                 val remote = json.getString("tag_name").trim().trimStart('v', 'V')
                 if (!isNewer(remote, currentVersion)) {
                     state = UpdateState.UpToDate
@@ -245,6 +259,7 @@ class Updater(context: Context) {
 
     companion object {
         fun isNewer(remote: String, local: String): Boolean {
+            if (Native.ok) return Native.isNewer(remote, local)
             fun parts(v: String) = v.trim().trimStart('v', 'V').split('.', '-').mapNotNull { it.toIntOrNull() }
             val r = parts(remote)
             val l = parts(local)

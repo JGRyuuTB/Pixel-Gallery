@@ -7,3 +7,7 @@ captures/
 .externalNativeBuild/
 .cxx/
 *.apk
+
+# Rust
+rust/target/
+app/src/main/jniLibs/

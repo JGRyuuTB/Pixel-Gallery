@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 1.18.0
+
+- 🦀 **Núcleo en Rust** (`rust/` → `libpixelcore.so`, sin dependencias, JNI hecho a mano): orden de la biblioteca, álbumes, agrupación por día, formatos de duración/tamaño, tamaño de miniaturas, comparación de versiones y lectura del JSON del actualizador.
+- Editor: giros, espejos, recorte y filtros de color se procesan en Rust, multihilo y por franjas (menos memoria y más rápido al guardar).
+- La interfaz Material 3 Expressive y el reproductor siguen intactos; si la librería no carga, la app usa el respaldo Kotlin automáticamente.
+- GitHub Actions compila Rust para arm64-v8a, armeabi-v7a y x86_64 (páginas de 16 KB) antes del APK.
+
 ## 1.17.9
 
 - Rediseño completo con el lenguaje visual **Material 3 Expressive** inspirado en Pixel Player You (Koda): `MaterialExpressiveTheme`, `MotionScheme.expressive()`, tipografía Roboto Flex + Montserrat y transiciones predictivas (`PredictiveBackStack`).

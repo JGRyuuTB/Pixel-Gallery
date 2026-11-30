@@ -13,8 +13,8 @@ android {
         applicationId = "com.GalleryYou.Pixel"
         minSdk = 26
         targetSdk = 36
-        versionCode = 38
-        versionName = "1.17.9"
+        versionCode = 39
+        versionName = "1.18.0"
     }
 
     signingConfigs {

@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import coil.ImageLoader
+import com.GalleryYou.Pixel.core.Native
 import coil.decode.DataSource
 import coil.fetch.DrawableResult
 import coil.fetch.FetchResult
@@ -52,7 +53,7 @@ fun thumbUriFor(m: MediaFile): Uri =
         m.uri
     }
 
-fun thumbSizeFor(columns: Int): Int = when {
+fun thumbSizeFor(columns: Int): Int = if (Native.ok) Native.thumbSize(columns) else when {
     columns >= 4 -> 256
     columns == 3 -> 384
     else -> 540

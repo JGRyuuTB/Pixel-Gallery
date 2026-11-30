@@ -52,6 +52,11 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Build Rust core (libpixelcore.so)
+        if: steps.changes.outputs.skip != 'true'
+        run: |
+          if [ -f scripts/build-rust.sh ]; then bash scripts/build-rust.sh; else echo "Rama sin núcleo Rust, se omite"; fi
+
       - name: Build nightly APK
         if: steps.changes.outputs.skip != 'true'
         run: gradle assembleNightly -PnightlyBuild=${{ github.run_number }} --no-daemon --stacktrace

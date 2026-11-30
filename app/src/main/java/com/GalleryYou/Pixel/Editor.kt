@@ -97,6 +97,7 @@ import coil.request.SuccessResult
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.GalleryYou.Pixel.core.Native
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -151,8 +152,14 @@ private fun opsGeometry(w: Int, h: Int, ops: List<EditOp>): OpsGeometry {
     return OpsGeometry(m, cw, ch)
 }
 
+private fun List<EditOp>.codes() = IntArray(size) { this[it].ordinal }
+
 private fun applyOps(src: Bitmap, ops: List<EditOp>): Bitmap {
     if (ops.isEmpty()) return src
+    if (Native.ok) {
+        val s = Native.opsSize(src.width, src.height, ops.codes())
+        Native.render(src, ops.codes(), 0, 0, s[0], s[1], null)?.let { return it }
+    }
     val g = opsGeometry(src.width, src.height, ops)
     val out = Bitmap.createBitmap(g.width, g.height, Bitmap.Config.ARGB_8888)
     android.graphics.Canvas(out).drawBitmap(src, g.matrix, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
@@ -187,6 +194,7 @@ private fun shiftMatrix(r: Float, g: Float, b: Float) = android.graphics.ColorMa
  * Los valores de los deslizadores van de -100 a 100. El resultado sirve igual para la vista previa y para guardar.
  */
 private fun editColorArray(brightness: Int, contrast: Int, saturation: Int, warmth: Int, filter: Int): FloatArray {
+    if (Native.ok) return Native.editColorMatrix(brightness, contrast, saturation, warmth, filter)
     val cm = android.graphics.ColorMatrix()
     when (filter) {
         1 -> {
@@ -248,6 +256,14 @@ private fun aspectValue(key: Int, w: Int, h: Int): Float? = when (key) {
 }
 
 /** Ichigo corta justo por el centro: el rectángulo normalizado más grande con la proporción pedida */
+private fun aspectRectFor(key: Int, w: Int, h: Int): Rect {
+    if (Native.ok) {
+        val r = Native.aspectRect(key, w, h)
+        return Rect(r[0], r[1], r[2], r[3])
+    }
+    return aspectRect(aspectValue(key, w, h), w, h)
+}
+
 private fun aspectRect(a: Float?, w: Int, h: Int): Rect {
     if (a == null || w <= 0 || h <= 0) return FullCrop
     val imgA = w.toFloat() / h
@@ -308,6 +324,9 @@ private fun renderEdited(full: Bitmap, ops: List<EditOp>, crop: Rect, colors: Fl
     val top = (crop.top * o.height).roundToInt().coerceIn(0, o.height - 1)
     val right = (crop.right * o.width).roundToInt().coerceIn(left + 1, o.width)
     val bottom = (crop.bottom * o.height).roundToInt().coerceIn(top + 1, o.height)
+    if (Native.ok) {
+        Native.render(full, ops.codes(), left, top, right - left, bottom - top, colors)?.let { return it }
+    }
     val out = Bitmap.createBitmap(right - left, bottom - top, Bitmap.Config.ARGB_8888)
     val m = android.graphics.Matrix(o.matrix)
     m.postTranslate(-left.toFloat(), -top.toFloat())
@@ -679,12 +698,12 @@ fun EditorScreen(media: MediaFile, onClose: () -> Unit, onSaved: () -> Unit) {
         ops = newOps
         val b = bitmaps ?: return
         val g = opsGeometry(b.preview.width, b.preview.height, newOps)
-        crop = aspectRect(aspectValue(aspectKey, g.width, g.height), g.width, g.height)
+        crop = aspectRectFor(aspectKey, g.width, g.height)
     }
 
     fun pickAspect(key: Int) {
         aspectKey = key
-        if (key != 0) crop = aspectRect(aspectValue(key, ow, oh), ow, oh)
+        if (key != 0) crop = aspectRectFor(key, ow, oh)
     }
 
     fun startSave() {

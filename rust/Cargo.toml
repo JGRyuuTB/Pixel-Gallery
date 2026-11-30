@@ -1,0 +1,19 @@
+[package]
+name = "pixelcore"
+version = "1.0.0"
+edition = "2021"
+description = "Núcleo en Rust de Pixel Gallery (lógica, editor de imagen, updater) vía JNI"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+# Cero dependencias: compila en segundos en GitHub Actions y no necesita crates.io
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

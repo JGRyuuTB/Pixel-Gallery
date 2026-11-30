@@ -23,6 +23,18 @@ jobs:
           java-version: 17
           cache: gradle
 
+      - name: Cache Rust
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rust-${{ runner.os }}-${{ hashFiles('rust/Cargo.toml', 'rust/src/**') }}
+          restore-keys: rust-${{ runner.os }}-
+
+      - name: Build Rust core (libpixelcore.so)
+        run: bash scripts/build-rust.sh
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 

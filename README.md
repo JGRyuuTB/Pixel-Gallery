@@ -20,7 +20,8 @@
   <a href="https://github.com/JGRyuuTB/Pixel-Gallery/releases/latest"><img src="https://img.shields.io/github/v/release/JGRyuuTB/Pixel-Gallery?include_prereleases&logo=github&style=for-the-badge&label=Latest%20version" alt="Latest version"></a>
   <a href="https://github.com/JGRyuuTB/Pixel-Gallery/releases"><img src="https://img.shields.io/github/downloads/JGRyuuTB/Pixel-Gallery/total?logo=github&style=for-the-badge" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-green?style=for-the-badge&logo=android" alt="Android 8.0+">
-  <img src="https://img.shields.io/badge/Kotlin-100%25-purple?style=for-the-badge&logo=kotlin" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Kotlin-UI-purple?style=for-the-badge&logo=kotlin" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Rust-core-orange?style=for-the-badge&logo=rust" alt="Rust">
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT">
 </p>
 

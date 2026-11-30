@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import com.GalleryYou.Pixel.core.Native
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -67,8 +68,7 @@ object MediaRepo {
         val result = ArrayList<MediaFile>()
         result += query(context, video = false, trashed = false)
         result += query(context, video = true, trashed = false)
-        result.sortByDescending { it.dateMillis }
-        return result
+        return sortNewestFirst(result)
     }
 
     fun loadTrash(context: Context): List<MediaFile> {
@@ -76,12 +76,39 @@ object MediaRepo {
         val result = ArrayList<MediaFile>()
         result += query(context, video = false, trashed = true)
         result += query(context, video = true, trashed = true)
-        result.sortByDescending { it.dateMillis }
-        return result
+        return sortNewestFirst(result)
     }
 
-    fun albums(all: List<MediaFile>, unnamed: String): List<Album> =
-        all.groupBy { it.bucketId }
+    /** Orden en Rust (estable, más nuevo primero) */
+    private fun sortNewestFirst(list: ArrayList<MediaFile>): List<MediaFile> {
+        if (Native.ok && list.size > 1) {
+            val perm = Native.sortByDateDesc(LongArray(list.size) { list[it].dateMillis })
+            if (perm.size == list.size) return List(perm.size) { list[perm[it]] }
+        }
+        list.sortByDescending { it.dateMillis }
+        return list
+    }
+
+    fun albums(all: List<MediaFile>, unnamed: String): List<Album> {
+        if (Native.ok && all.isNotEmpty()) {
+            val l = Native.albumsLayout(
+                LongArray(all.size) { all[it].bucketId },
+                LongArray(all.size) { all[it].dateMillis },
+            )
+            if (l.isNotEmpty()) {
+                val out = ArrayList<Album>(l[0])
+                var p = 1
+                repeat(l[0]) {
+                    val n = l[p++]
+                    val items = List(n) { k -> all[l[p + k]] }
+                    p += n
+                    val first = items.first()
+                    out += Album(first.bucketId, first.bucket.ifBlank { unnamed }, first, n, items, first.relativePath)
+                }
+                return out
+            }
+        }
+        return all.groupBy { it.bucketId }
             .map { (id, list) ->
                 Album(
                     id = id,
@@ -93,6 +120,7 @@ object MediaRepo {
                 )
             }
             .sortedByDescending { it.cover.dateMillis }
+    }
 
     fun move(context: Context, items: List<MediaFile>, relativePath: String): Int {
         var ok = 0
@@ -200,6 +228,7 @@ object MediaRepo {
 }
 
 fun formatDuration(ms: Long): String {
+    if (Native.ok) return Native.formatDuration(ms)
     val total = (ms / 1000).coerceAtLeast(0)
     val h = total / 3600
     val m = (total % 3600) / 60
@@ -208,6 +237,7 @@ fun formatDuration(ms: Long): String {
 }
 
 fun formatSize(bytes: Long): String {
+    if (Native.ok) return Native.formatSize(bytes)
     val kb = bytes / 1024.0
     val mb = kb / 1024.0
     val gb = mb / 1024.0
@@ -219,6 +249,18 @@ fun formatSize(bytes: Long): String {
 }
 
 fun groupByDay(items: List<MediaFile>): List<List<IndexedValue<MediaFile>>> {
+    if (Native.ok && items.isNotEmpty()) {
+        val tz = java.util.TimeZone.getDefault()
+        val dates = LongArray(items.size) { items[it].dateMillis }
+        val starts = Native.groupByDay(dates, IntArray(items.size) { tz.getOffset(dates[it]) })
+        if (starts.isNotEmpty()) {
+            return List(starts.size) { g ->
+                val from = starts[g]
+                val to = if (g + 1 < starts.size) starts[g + 1] else items.size
+                List(to - from) { k -> IndexedValue(from + k, items[from + k]) }
+            }
+        }
+    }
     val out = ArrayList<ArrayList<IndexedValue<MediaFile>>>()
     val cal = Calendar.getInstance()
     var start = Long.MAX_VALUE
@@ -244,6 +286,7 @@ fun groupByDay(items: List<MediaFile>): List<List<IndexedValue<MediaFile>>> {
 }
 
 fun dayKey(millis: Long): Int {
+    if (Native.ok) return Native.dayKey(millis, java.util.TimeZone.getDefault().getOffset(millis))
     val c = Calendar.getInstance().apply { timeInMillis = millis }
     return c.get(Calendar.YEAR) * 1000 + c.get(Calendar.DAY_OF_YEAR)
 }
