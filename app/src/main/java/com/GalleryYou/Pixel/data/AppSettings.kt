@@ -88,6 +88,19 @@ class AppSettings(context: Context) {
     var showGreeting by mutableStateOf(prefs.getBoolean("showGreeting", true))
         private set
 
+    // XLC: personalización de la barra de navegación
+    /** 0 píldora, 1 burbuja (solo icono), 2 punto */
+    var navStyle by mutableIntStateOf(prefs.getInt("navStyle", 0).coerceIn(0, 2))
+        private set
+    /** 0 primario, 1 secundario, 2 terciario */
+    var navAccent by mutableIntStateOf(prefs.getInt("navAccent", 0).coerceIn(0, 2))
+        private set
+    /** Tamaño de la barra en % (80–130) */
+    var navSize by mutableIntStateOf(prefs.getInt("navSize", 100).coerceIn(80, 130))
+        private set
+    var navIconAnim by mutableStateOf(prefs.getBoolean("navIconAnim", true))
+        private set
+
     // Glass backdrop (used in Viewer chrome / optional glass panels)
     var blur by mutableIntStateOf(prefs.getInt("blur", 7).coerceIn(0, 7))
         private set
@@ -208,6 +221,26 @@ class AppSettings(context: Context) {
     fun updateTabLabels(value: NavTabLabels) {
         tabLabels = value
         prefs.edit().putString("tabLabels", value.storageId).apply()
+    }
+
+    fun updateNavStyle(value: Int) {
+        navStyle = value.coerceIn(0, 2)
+        prefs.edit().putInt("navStyle", navStyle).apply()
+    }
+
+    fun updateNavAccent(value: Int) {
+        navAccent = value.coerceIn(0, 2)
+        prefs.edit().putInt("navAccent", navAccent).apply()
+    }
+
+    fun updateNavSize(value: Int) {
+        navSize = value.coerceIn(80, 130)
+        prefs.edit().putInt("navSize", navSize).apply()
+    }
+
+    fun updateNavIconAnim(value: Boolean) {
+        navIconAnim = value
+        prefs.edit().putBoolean("navIconAnim", value).apply()
     }
 
     fun updateShowGreeting(value: Boolean) {

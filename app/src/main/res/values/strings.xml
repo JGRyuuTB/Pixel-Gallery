@@ -410,4 +410,18 @@
     <string name="ob_back">Back</string>
     <string name="ob_next">Continue</string>
     <string name="ob_finish">Open Gallery</string>
+    <string name="settings_nav_style">Bar style</string>
+    <string name="settings_nav_style_desc">Shape of the selected tab indicator</string>
+    <string name="nav_style_pill">Pill</string>
+    <string name="nav_style_bubble">Bubble</string>
+    <string name="nav_style_dot">Dot</string>
+    <string name="settings_nav_accent">Bar color</string>
+    <string name="settings_nav_accent_desc">Accent used for the selected tab</string>
+    <string name="nav_accent_primary">Primary</string>
+    <string name="nav_accent_secondary">Secondary</string>
+    <string name="nav_accent_tertiary">Tertiary</string>
+    <string name="settings_nav_size">Bar size</string>
+    <string name="settings_nav_size_desc">Make the navigation bar smaller or bigger</string>
+    <string name="settings_nav_icon_anim">Icon animations</string>
+    <string name="settings_nav_icon_anim_desc">Icons bounce and tilt when you pick a tab</string>
 </resources>

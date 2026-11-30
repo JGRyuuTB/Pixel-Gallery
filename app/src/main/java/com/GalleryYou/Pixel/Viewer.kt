@@ -346,7 +346,13 @@ fun ViewerScreen(
                 Modifier
                     .fillMaxSize()
                     .graphicsLayer { alpha = (1f - drag / (size.height * 0.6f)).coerceIn(0f, 1f) }
-                    .background(Brush.verticalGradient(listOf(colors.surfaceContainerHigh, colors.surface))),
+                    .background(
+                        if (current.isVideo) {
+                            Brush.verticalGradient(listOf(Color.Black, Color.Black))
+                        } else {
+                            Brush.verticalGradient(listOf(colors.surfaceContainerHigh, colors.surface))
+                        },
+                    ),
             )
             Box(
                 Modifier
@@ -408,8 +414,9 @@ fun ViewerScreen(
                             active = pagerState.settledPage == page,
                             chrome = chrome,
                             settings = settings,
-                            topPad = stageTop,
-                            bottomPad = stageBottom,
+                            // XLC: el vídeo ocupa toda la pantalla; los controles flotan encima
+                            topPad = 0.dp,
+                            bottomPad = 0.dp,
                             panelContent = panelContent,
                             onPanelHeight = { panelPx = it },
                             onTap = { chrome = !chrome },
@@ -434,50 +441,83 @@ fun ViewerScreen(
                     slideOutVertically(tween(Motion.Short, easing = Motion.EmphasizedAccelerate)) { -it / 2 },
             ) {
                 CompositionLocalProvider(LocalContentColor provides topContent) {
-                Row(
-                    modifier = Modifier
+                // XLC: barra superior Material 3 — atrás tonal, fecha en píldora y acciones agrupadas
+                Box(
+                    Modifier
                         .onSizeChanged { topBarPx = it.height }
                         .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.Black.copy(alpha = if (current.isVideo) 0.55f else 0f),
+                                    Color.Transparent,
+                                ),
+                            ),
+                        )
                         .statusBarsPadding()
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                        .glassSurface(
-                            state = backdrop,
-                            tint = colors.surface.copy(alpha = 0.45f),
-                            fallback = colors.surface.copy(alpha = 0.92f),
-                            corner = 28.dp,
-                        )
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
                 ) {
-                    IconButton(onClick = onClose) {
-                        Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                    Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                        Text(
-                            formatDateSkeleton(current.dateMillis, "dMMMyyyy"),
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                        )
-                        Text(
-                            formatDateSkeleton(current.dateMillis, "jm"),
-                            color = topContent.copy(alpha = 0.72f),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    // Botones de 44 dp para que quepa el lápiz del editor sin apretar la fecha
-                    if (!current.isVideo && current.expiresMillis == 0L && !rememberIsAnimated(current)) {
-                        IconButton(onClick = { onEdit(current) }, modifier = Modifier.size(44.dp)) {
-                            Icon(AppIcons.Edit, contentDescription = stringResource(R.string.cd_edit))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        androidx.compose.material3.FilledTonalIconButton(
+                            onClick = onClose,
+                            modifier = Modifier.size(44.dp),
+                        ) {
+                            Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                         }
-                    }
-                    IconButton(onClick = { share(context, current) }, modifier = Modifier.size(44.dp)) {
-                        Icon(AppIcons.Share, contentDescription = stringResource(R.string.cd_share))
-                    }
-                    IconButton(onClick = { onTrash(current) }, modifier = Modifier.size(44.dp)) {
-                        Icon(AppIcons.Trash, contentDescription = stringResource(R.string.move_to_trash))
-                    }
-                    IconButton(onClick = { showInfo = true }, modifier = Modifier.size(44.dp)) {
-                        Icon(AppIcons.Info, contentDescription = stringResource(R.string.details))
+                        Surface(
+                            shape = RoundedCornerShape(22.dp),
+                            color = colors.surfaceContainerHigh,
+                            contentColor = colors.onSurface,
+                            tonalElevation = 2.dp,
+                            modifier = Modifier.weight(1f, fill = false),
+                        ) {
+                            Column(Modifier.padding(horizontal = 14.dp, vertical = 5.dp)) {
+                                Text(
+                                    formatDateSkeleton(current.dateMillis, "dMMMyyyy"),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    formatDateSkeleton(current.dateMillis, "jm") +
+                                        if (current.isVideo) "  ·  " + formatDuration(current.durationMs) else "",
+                                    color = colors.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Surface(
+                            shape = RoundedCornerShape(22.dp),
+                            color = colors.surfaceContainerHigh,
+                            contentColor = colors.onSurface,
+                            tonalElevation = 2.dp,
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (!current.isVideo && current.expiresMillis == 0L && !rememberIsAnimated(current)) {
+                                    IconButton(onClick = { onEdit(current) }, modifier = Modifier.size(42.dp)) {
+                                        Icon(AppIcons.Edit, contentDescription = stringResource(R.string.cd_edit), modifier = Modifier.size(21.dp))
+                                    }
+                                }
+                                IconButton(onClick = { share(context, current) }, modifier = Modifier.size(42.dp)) {
+                                    Icon(AppIcons.Share, contentDescription = stringResource(R.string.cd_share), modifier = Modifier.size(21.dp))
+                                }
+                                IconButton(onClick = { onTrash(current) }, modifier = Modifier.size(42.dp)) {
+                                    Icon(AppIcons.Trash, contentDescription = stringResource(R.string.move_to_trash), modifier = Modifier.size(21.dp))
+                                }
+                                IconButton(onClick = { showInfo = true }, modifier = Modifier.size(42.dp)) {
+                                    Icon(AppIcons.Info, contentDescription = stringResource(R.string.details), modifier = Modifier.size(21.dp))
+                                }
+                            }
+                        }
                     }
                 }
                 }
@@ -709,7 +749,7 @@ private fun VideoStage(
         contentAlignment = Alignment.Center,
     ) {
         // Mensaje oculto (base64): TmFuaT8hIEFsZ3VpZW4gZXN0YSBsZXllbmRvIGxvcyBjb21lbnRhcmlvcw==
-        val availW = if (fill) maxWidth else maxWidth - 24.dp
+        val availW = maxWidth
         if (availW.value > 0f && maxHeight.value > 0f && aspect > 0f) {
             val boxAspect = availW.value / maxHeight.value
             val w: Dp
@@ -728,7 +768,7 @@ private fun VideoStage(
                 width = w,
                 height = h,
                 scale = appear,
-                corner = if (fill) 0.dp else 28.dp,
+                corner = 0.dp,
                 content = content,
             )
         }
@@ -1005,6 +1045,21 @@ private fun VideoPlayerContent(
             )
         }
 
+        // XLC: degradado inferior para que los controles se lean sobre cualquier vídeo
+        AnimatedVisibility(
+            visible = chrome,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = fadeIn(tween(Motion.Medium)),
+            exit = fadeOut(tween(Motion.Short)),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(260.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)))),
+            )
+        }
+
         AnimatedVisibility(
             visible = chrome,
             modifier = Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = ViewerMotion.chromeAlpha() },
@@ -1150,12 +1205,11 @@ internal fun PlayerPanels(
             Column(
                 Modifier
                     .then(if (!floating && insets) Modifier.navigationBarsPadding() else Modifier)
-                    .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
+                    .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
             ) {
-                seekBar(Modifier.fillMaxWidth(), 32.dp * t)
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         formatDuration(shownPosition),
@@ -1163,13 +1217,14 @@ internal fun PlayerPanels(
                         style = MaterialTheme.typography.labelMedium.scaled(s),
                         fontWeight = FontWeight.SemiBold,
                     )
+                    seekBar(Modifier.weight(1f).padding(horizontal = 10.dp), 30.dp * t)
                     Text(
                         formatDuration(duration),
                         color = scheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelMedium.scaled(s),
                     )
                 }
-                BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp * t)) {
+                BoxWithConstraints(Modifier.fillMaxWidth().height(60.dp * t)) {
                     val narrow = maxWidth < 300.dp
                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {

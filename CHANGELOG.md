@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 1.20.0
+
+- 🎬 Reproductor rediseñado por completo: el vídeo ocupa **toda la pantalla** (sin márgenes ni recuadro) y los controles flotan encima sobre un degradado; panel más compacto con el progreso y los tiempos en una sola fila.
+- 🔝 Nueva barra superior del visor: botón atrás tonal, fecha/hora (y duración en vídeos) en una píldora y acciones agrupadas en otra.
+- 🧭 Barra de navegación **personalizable** en Ajustes: estilo (Píldora, Burbuja o Punto), color (primario, secundario o terciario), tamaño (80–130 %) y animación de iconos activable.
+- 🗑️ Icono de la papelera corregido en la barra y rediseñado en el visor.
+- 🟢 Nuevo icono: fondo negro con las 4 formas de la galería alrededor y la X en el centro en **verde neón**.
+
 ## 1.19.0
 
 - ✨ La app pasa a llamarse **XLC Gallery** (en español "Galería XLC", y traducido en todos los idiomas).

@@ -158,6 +158,52 @@ internal fun CustomizationSettingsPage(
                         onSelect = { settings.updateTabLabels(NavTabLabels.entries[it]) },
                     )
                     SettingsDivider()
+                    SettingsChoiceRow(
+                        icon = Icons.Rounded.Dock,
+                        title = stringResource(R.string.settings_nav_style),
+                        subtitle = stringResource(R.string.settings_nav_style_desc),
+                        labels = listOf(
+                            stringResource(R.string.nav_style_pill),
+                            stringResource(R.string.nav_style_bubble),
+                            stringResource(R.string.nav_style_dot),
+                        ),
+                        selectedIndex = settings.navStyle,
+                        onSelect = { settings.updateNavStyle(it) },
+                        enabled = !settings.nonExpressiveNavigationBar,
+                    )
+                    SettingsDivider()
+                    SettingsChoiceRow(
+                        icon = Icons.Rounded.Palette,
+                        title = stringResource(R.string.settings_nav_accent),
+                        subtitle = stringResource(R.string.settings_nav_accent_desc),
+                        labels = listOf(
+                            stringResource(R.string.nav_accent_primary),
+                            stringResource(R.string.nav_accent_secondary),
+                            stringResource(R.string.nav_accent_tertiary),
+                        ),
+                        selectedIndex = settings.navAccent,
+                        onSelect = { settings.updateNavAccent(it) },
+                    )
+                    SettingsDivider()
+                    SettingsSliderRow(
+                        icon = Icons.Rounded.Dock,
+                        title = stringResource(R.string.settings_nav_size),
+                        subtitle = stringResource(R.string.settings_nav_size_desc),
+                        valueText = "${settings.navSize}%",
+                        value = settings.navSize,
+                        range = 80..130,
+                        onChange = { settings.updateNavSize(it) },
+                        enabled = !settings.nonExpressiveNavigationBar,
+                    )
+                    SettingsDivider()
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.Animation,
+                        title = stringResource(R.string.settings_nav_icon_anim),
+                        subtitle = stringResource(R.string.settings_nav_icon_anim_desc),
+                        enabled = settings.navIconAnim,
+                        onToggle = { settings.updateNavIconAnim(it) },
+                    )
+                    SettingsDivider()
                     SettingsToggleRow(
                         icon = Icons.Rounded.SwipeDown,
                         title = stringResource(R.string.settings_bar_hides_on_scroll),

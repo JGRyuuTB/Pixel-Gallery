@@ -163,13 +163,13 @@ internal fun HomeStandardRail(
 }
 
 @Composable
-internal fun NavTabIcon(tab: HomeNavTab, selected: Boolean) {
+internal fun NavTabIcon(tab: HomeNavTab, selected: Boolean, animate: Boolean = true, size: androidx.compose.ui.unit.Dp = 24.dp) {
     // XLC: al seleccionar, el icono hace un "pop" elástico y se inclina un instante; el relleno cambia con fundido
     val pop = remember { androidx.compose.animation.core.Animatable(1f) }
     val tilt = remember { androidx.compose.animation.core.Animatable(0f) }
     var first by remember { androidx.compose.runtime.mutableStateOf(true) }
     androidx.compose.runtime.LaunchedEffect(selected) {
-        if (first) { first = false; return@LaunchedEffect }
+        if (first || !animate) { first = false; return@LaunchedEffect }
         if (selected) {
             kotlinx.coroutines.coroutineScope {
                 launch {
@@ -200,7 +200,7 @@ internal fun NavTabIcon(tab: HomeNavTab, selected: Boolean) {
             Icon(
                 imageVector = if (sel) tab.selectedIcon else tab.icon,
                 contentDescription = tab.label,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(size),
             )
         }
     }

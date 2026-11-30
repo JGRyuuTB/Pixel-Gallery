@@ -410,4 +410,18 @@
     <string name="ob_back">Atrás</string>
     <string name="ob_next">Continuar</string>
     <string name="ob_finish">Abrir Galería</string>
+    <string name="settings_nav_style">Estilo de la barra</string>
+    <string name="settings_nav_style_desc">Forma del indicador de la pestaña seleccionada</string>
+    <string name="nav_style_pill">Píldora</string>
+    <string name="nav_style_bubble">Burbuja</string>
+    <string name="nav_style_dot">Punto</string>
+    <string name="settings_nav_accent">Color de la barra</string>
+    <string name="settings_nav_accent_desc">Color de acento de la pestaña seleccionada</string>
+    <string name="nav_accent_primary">Primario</string>
+    <string name="nav_accent_secondary">Secundario</string>
+    <string name="nav_accent_tertiary">Terciario</string>
+    <string name="settings_nav_size">Tamaño de la barra</string>
+    <string name="settings_nav_size_desc">Haz la barra de navegación más pequeña o más grande</string>
+    <string name="settings_nav_icon_anim">Animación de iconos</string>
+    <string name="settings_nav_icon_anim_desc">Los iconos rebotan y se inclinan al elegir una pestaña</string>
 </resources>

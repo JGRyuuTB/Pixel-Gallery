@@ -54,6 +54,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Settings
@@ -553,7 +554,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
     val navBottomReserve = when {
         useRail -> 16.dp
         settings.nonExpressiveNavigationBar -> NON_EXPRESSIVE_NAV_BAR_RESERVE
-        else -> EXPRESSIVE_NAV_BAR_RESERVE
+        else -> EXPRESSIVE_NAV_BAR_RESERVE + 48.dp * (settings.navSize / 100f - 1f)
     }
 
     val photosGridState = rememberLazyGridState()
@@ -568,7 +569,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
     val navTabs = listOf(
         HomeNavTab(0, stringResource(R.string.nav_photos), Icons.Rounded.PhotoLibrary, Icons.Outlined.PhotoLibrary),
         HomeNavTab(1, stringResource(R.string.nav_albums), Icons.Rounded.Folder, Icons.Outlined.Folder),
-        HomeNavTab(2, stringResource(R.string.nav_trash), Icons.Rounded.Delete, Icons.Outlined.DeleteOutline, trash.size),
+        HomeNavTab(2, stringResource(R.string.nav_trash), Icons.Rounded.Delete, Icons.Outlined.Delete, trash.size),
         HomeNavTab(3, stringResource(R.string.nav_settings), Icons.Rounded.Settings, Icons.Outlined.Settings),
     )
 
@@ -760,7 +761,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                             .navBarScrubItem(navScrub, item.id),
                                         selected = isSel,
                                         onClick = { selectNavTab(item.id) },
-                                        icon = { NavTabIcon(item, isSel) },
+                                        icon = { NavTabIcon(item, isSel, settings.navIconAnim) },
                                         label = if (settings.tabLabels == NavTabLabels.NEVER) null else {
                                             { Text(item.label, maxLines = 1) }
                                         },
@@ -796,28 +797,42 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                                 animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f),
                                                 label = "navPress",
                                             )
+                                            val navK = settings.navSize / 100f
+                                            val navStyle = settings.navStyle
+                                            val scheme = MaterialTheme.colorScheme
+                                            val accentBg = when (settings.navAccent) {
+                                                1 -> scheme.secondaryContainer
+                                                2 -> scheme.tertiaryContainer
+                                                else -> scheme.primaryContainer
+                                            }
+                                            val accentFg = when (settings.navAccent) {
+                                                1 -> if (navStyle == 2) scheme.secondary else scheme.onSecondaryContainer
+                                                2 -> if (navStyle == 2) scheme.tertiary else scheme.onTertiaryContainer
+                                                else -> if (navStyle == 2) scheme.primary else scheme.onPrimaryContainer
+                                            }
                                             val animatedPadding by animateDpAsState(
-                                                targetValue = if (isSel) 20.dp else 12.dp,
+                                                targetValue = when {
+                                                    navStyle == 1 -> 12.dp * navK
+                                                    isSel -> 20.dp * navK
+                                                    else -> 12.dp * navK
+                                                },
                                                 animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 500f),
                                                 label = "navPadding",
                                             )
                                             val containerColor by animateColorAsState(
-                                                targetValue = if (isSel) {
-                                                    MaterialTheme.colorScheme.primaryContainer
-                                                } else {
-                                                    Color.Transparent
-                                                },
-                                                animationSpec = tween(200),
+                                                targetValue = if (isSel && navStyle != 2) accentBg else Color.Transparent,
+                                                animationSpec = tween(220),
                                                 label = "navContainer",
                                             )
                                             val contentColor by animateColorAsState(
-                                                targetValue = if (isSel) {
-                                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                                },
-                                                animationSpec = tween(200),
+                                                targetValue = if (isSel) accentFg else scheme.onSurfaceVariant,
+                                                animationSpec = tween(220),
                                                 label = "navContent",
+                                            )
+                                            val dotWidth by animateDpAsState(
+                                                targetValue = if (isSel && navStyle == 2) 18.dp else 0.dp,
+                                                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 500f),
+                                                label = "navDot",
                                             )
                                             Surface(
                                                 selected = isSel,
@@ -827,15 +842,25 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                                 contentColor = contentColor,
                                                 interactionSource = navPress,
                                                 modifier = Modifier
-                                                    .height(48.dp)
+                                                    .height(48.dp * navK)
                                                     .graphicsLayer {
                                                         scaleX = navScale
                                                         scaleY = navScale
                                                     }
                                                     .navBarScrubItem(navScrub, item.id),
                                             ) {
+                                                Box(contentAlignment = Alignment.BottomCenter) {
+                                                if (navStyle == 2) {
+                                                    Box(
+                                                        Modifier
+                                                            .padding(bottom = 5.dp * navK)
+                                                            .size(width = dotWidth, height = 3.dp)
+                                                            .background(accentFg, CircleShape),
+                                                    )
+                                                }
                                                 Row(
                                                     modifier = Modifier
+                                                        .align(Alignment.Center)
                                                         .padding(horizontal = animatedPadding)
                                                         .animateContentSize(
                                                             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
@@ -843,9 +868,9 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                                     horizontalArrangement = Arrangement.Center,
                                                     verticalAlignment = Alignment.CenterVertically,
                                                 ) {
-                                                    NavTabIcon(item, isSel)
+                                                    NavTabIcon(item, isSel, settings.navIconAnim, 24.dp * navK)
                                                     AnimatedVisibility(
-                                                        visible = when (settings.tabLabels) {
+                                                        visible = navStyle != 1 && when (settings.tabLabels) {
                                                             NavTabLabels.ALWAYS -> true
                                                             NavTabLabels.NEVER -> false
                                                             else -> isSel
@@ -867,6 +892,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                                             )
                                                         }
                                                     }
+                                                }
                                                 }
                                             }
                                         }
