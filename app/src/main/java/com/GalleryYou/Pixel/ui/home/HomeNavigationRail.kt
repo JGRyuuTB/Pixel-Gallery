@@ -1,5 +1,9 @@
 package com.GalleryYou.Pixel.ui.home
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -160,6 +164,46 @@ internal fun HomeStandardRail(
 
 @Composable
 internal fun NavTabIcon(tab: HomeNavTab, selected: Boolean) {
+    // XLC: al seleccionar, el icono hace un "pop" elástico y se inclina un instante; el relleno cambia con fundido
+    val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+    val tilt = remember { androidx.compose.animation.core.Animatable(0f) }
+    var first by remember { androidx.compose.runtime.mutableStateOf(true) }
+    androidx.compose.runtime.LaunchedEffect(selected) {
+        if (first) { first = false; return@LaunchedEffect }
+        if (selected) {
+            kotlinx.coroutines.coroutineScope {
+                launch {
+                    pop.snapTo(0.72f)
+                    pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.38f, stiffness = 520f))
+                }
+                launch {
+                    tilt.snapTo(-14f)
+                    tilt.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.3f, stiffness = 380f))
+                }
+            }
+        } else {
+            pop.animateTo(1f, androidx.compose.animation.core.tween(120))
+        }
+    }
+    val iconFx = Modifier.graphicsLayer {
+        scaleX = pop.value
+        scaleY = pop.value
+        rotationZ = tilt.value
+    }
+    val icon: @Composable () -> Unit = {
+        androidx.compose.animation.Crossfade(
+            targetState = selected,
+            animationSpec = androidx.compose.animation.core.tween(180),
+            label = "navIconFill",
+            modifier = iconFx,
+        ) { sel ->
+            Icon(
+                imageVector = if (sel) tab.selectedIcon else tab.icon,
+                contentDescription = tab.label,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
     if (tab.badgeCount > 0) {
         BadgedBox(
             badge = {
@@ -167,20 +211,8 @@ internal fun NavTabIcon(tab: HomeNavTab, selected: Boolean) {
                     Text(if (tab.badgeCount > 99) "99+" else tab.badgeCount.toString())
                 }
             },
-        ) {
-            Icon(
-                imageVector = if (selected) tab.selectedIcon else tab.icon,
-                contentDescription = tab.label,
-                modifier = Modifier.size(24.dp),
-            )
-        }
+        ) { icon() }
     } else {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = if (selected) tab.selectedIcon else tab.icon,
-                contentDescription = tab.label,
-                modifier = Modifier.size(24.dp),
-            )
-        }
+        Box(contentAlignment = Alignment.Center) { icon() }
     }
 }

@@ -362,9 +362,9 @@ private fun writeToMediaStore(context: Context, m: MediaFile, bitmap: Bitmap, fi
     } catch (e: Exception) {
         null
     }
-    // Naruto y su clon se quedan en la misma aldea: la copia va junto al original; si esa carpeta no admite fotos nuevas, cae en Pictures/Pixel Gallery
+    // Naruto y su clon se quedan en la misma aldea: la copia va junto al original; si esa carpeta no admite fotos nuevas, cae en Pictures/XLC Gallery
     val sameFolder = m.relativePath.takeIf { it.isNotBlank() } ?: originalFolder(resolver, m.uri)
-    val fallback = Environment.DIRECTORY_PICTURES + "/Pixel Gallery"
+    val fallback = Environment.DIRECTORY_PICTURES + "/XLC Gallery"
     val target = (sameFolder?.let { tryInsert(it) } ?: tryInsert(fallback)) ?: return false
     val written = try {
         resolver.openOutputStream(target)?.use { stream ->
@@ -382,10 +382,10 @@ private fun writeToMediaStore(context: Context, m: MediaFile, bitmap: Bitmap, fi
     return true
 }
 
-/** Ash lanza la Poké Ball en Android 9 o menor: se escribe el archivo en Pictures/Pixel Gallery y se avisa al sistema para que lo vea */
+/** Ash lanza la Poké Ball en Android 9 o menor: se escribe el archivo en Pictures/XLC Gallery y se avisa al sistema para que lo vea */
 @Suppress("DEPRECATION")
 private fun writeToFile(context: Context, bitmap: Bitmap, fileName: String, mime: String, png: Boolean): Boolean {
-    val dir = java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Pixel Gallery")
+    val dir = java.io.File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "XLC Gallery")
     if (!dir.exists() && !dir.mkdirs()) return false
     val file = java.io.File(dir, fileName)
     val ok = java.io.FileOutputStream(file).use { stream ->

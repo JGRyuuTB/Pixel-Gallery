@@ -66,7 +66,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.v }}
-          name: Pixel Gallery ${{ steps.ver.outputs.v }}
+          name: XLC Gallery ${{ steps.ver.outputs.v }}
           target_commitish: ${{ github.sha }}
           files: Pixel-Gallery-You.apk
           body_path: RELEASE_NOTES.md

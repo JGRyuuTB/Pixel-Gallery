@@ -131,6 +131,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -248,8 +249,9 @@ fun ViewerScreen(
     var drag by remember { mutableFloatStateOf(0f) }
     var viewHeight by remember { mutableIntStateOf(1) }
     val dismissPx = with(LocalDensity.current) { 140.dp.toPx() }
-    val backdrop = rememberBackdropState(settings)
-    val ambient = rememberBackdropState(settings)
+    // XLC: el visor y el reproductor son Material 3 sólido, sin desenfoque
+    val backdrop = rememberBackdropState(settings).also { it.level = 0 }
+    val ambient = rememberBackdropState(settings).also { it.level = 0 }
     val density = LocalDensity.current
 
     // Aquí entrena Saitama: un solo golpe
@@ -1124,7 +1126,7 @@ internal fun PlayerPanels(
                 if (floating) {
                     Modifier
                         .then(if (insets) Modifier.navigationBarsPadding() else Modifier)
-                        .padding(start = 14.dp, end = 14.dp, bottom = tuning.bottom)
+                        .padding(start = 12.dp, end = 12.dp, bottom = tuning.bottom)
                 } else {
                     Modifier
                 },
@@ -1135,126 +1137,128 @@ internal fun PlayerPanels(
             else -> Alignment.BottomCenter
         },
     ) {
-        Column(
+        // XLC: una sola tarjeta Material 3 (sin blur): progreso arriba, controles abajo
+        GlassPanel(
+            settings = settings,
+            shift = shift,
+            content = contentColor,
+            corner = 28.dp * t,
+            roundAll = floating,
+            extendBottom = !floating,
             modifier = Modifier.fillMaxWidth(if (floating) tuning.width else 1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // Panel de la barra de progreso: fino como el hilo rojo del destino
-            GlassPanel(
-                settings = settings,
-                shift = shift,
-                content = contentColor,
-                corner = 16.dp * t + 4.dp,
-                roundAll = true,
-                extendBottom = false,
-                modifier = if (floating) Modifier else Modifier.padding(horizontal = 14.dp),
+            Column(
+                Modifier
+                    .then(if (!floating && insets) Modifier.navigationBarsPadding() else Modifier)
+                    .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
             ) {
-                // Mikasa protege esta variable con su vida
+                seekBar(Modifier.fillMaxWidth(), 32.dp * t)
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
                         formatDuration(shownPosition),
+                        color = scheme.primary,
                         style = MaterialTheme.typography.labelMedium.scaled(s),
+                        fontWeight = FontWeight.SemiBold,
                     )
-                    seekBar(Modifier.weight(1f).padding(horizontal = 4.dp), 32.dp * t)
                     Text(
                         formatDuration(duration),
-                        color = contentColor.copy(alpha = 0.72f),
+                        color = scheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelMedium.scaled(s),
                     )
                 }
-            }
-
-            // Equipo Rocket despega: velocidad, saltos de 5 s, pausa, encuadre y volumen
-            GlassPanel(
-                settings = settings,
-                shift = shift,
-                content = contentColor,
-                corner = 26.dp * t,
-                roundAll = floating,
-                extendBottom = !floating,
-            ) {
-                Column(
-                    Modifier
-                        .then(if (!floating && insets) Modifier.navigationBarsPadding() else Modifier)
-                        .padding(horizontal = 14.dp),
-                ) {
-                    // Equipo 7: Naruto siempre al centro, Sasuke y Sakura se reparten los lados aunque el panel sea estrecho
-                    BoxWithConstraints(Modifier.fillMaxWidth().height(52.dp * t)) {
-                        val narrow = maxWidth < 290.dp
-                        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                                TextButton(
-                                    onClick = { speedMenu = true },
-                                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = contentColor),
-                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = if (narrow) 4.dp else 8.dp),
-                                ) {
-                                    if (!narrow) {
-                                        Icon(AppIcons.Speed, contentDescription = null, modifier = Modifier.size(20.dp * s))
-                                        Spacer(Modifier.width(6.dp))
-                                    }
-                                    Text(speedLabel(speed), style = MaterialTheme.typography.labelLarge.scaled(s))
-                                }
-                                DropdownMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
-                                    listOf(0.5f, 1f, 1.5f, 2f).forEach { opt ->
-                                        DropdownMenuItem(
-                                            text = { Text(speedLabel(opt)) },
-                                            onClick = {
-                                                onSpeed(opt)
-                                                speedMenu = false
-                                            },
-                                        )
-                                    }
-                                }
-                            }
-
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = onRewind, modifier = Modifier.size(40.dp * s)) {
-                                    Icon(
-                                        AppIcons.Replay5,
-                                        contentDescription = stringResource(R.string.cd_rewind_5),
-                                        modifier = Modifier.size(24.dp * s),
-                                    )
-                                }
-                                PlayPauseButton(
-                                    isPlaying = isPlaying,
-                                    ended = ended,
-                                    animations = settings.animations,
-                                    scale = s,
-                                    onClick = onTogglePlay,
-                                )
-                                IconButton(onClick = onForward, modifier = Modifier.size(40.dp * s)) {
-                                    Icon(
-                                        AppIcons.Forward5,
-                                        contentDescription = stringResource(R.string.cd_forward_5),
-                                        modifier = Modifier.size(24.dp * s),
-                                    )
-                                }
-                            }
-
-                            Row(
-                                Modifier.weight(1f),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically,
+                BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp * t)) {
+                    val narrow = maxWidth < 300.dp
+                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            androidx.compose.material3.FilledTonalButton(
+                                onClick = { speedMenu = true },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = if (narrow) 10.dp else 14.dp),
+                                modifier = Modifier.height(36.dp * s),
                             ) {
-                                // Giorno Giovanna tiene un sueño
-                                IconButton(modifier = Modifier.size(40.dp * s), onClick = onFill) {
-                                    Icon(
-                                        AppIcons.Frame,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(24.dp * s),
-                                        tint = if (fillScreen) scheme.primary else LocalContentColor.current,
+                                if (!narrow) {
+                                    Icon(AppIcons.Speed, contentDescription = null, modifier = Modifier.size(18.dp * s))
+                                    Spacer(Modifier.width(6.dp))
+                                }
+                                Text(speedLabel(speed), style = MaterialTheme.typography.labelLarge.scaled(s))
+                            }
+                            DropdownMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
+                                listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { opt ->
+                                    DropdownMenuItem(
+                                        text = { Text(speedLabel(opt)) },
+                                        leadingIcon = if (opt == speed) {
+                                            { Icon(AppIcons.Speed, contentDescription = null, tint = scheme.primary) }
+                                        } else {
+                                            null
+                                        },
+                                        onClick = {
+                                            onSpeed(opt)
+                                            speedMenu = false
+                                        },
                                     )
                                 }
-                                IconButton(modifier = Modifier.size(40.dp * s), onClick = onMute) {
-                                    Icon(
-                                        if (muted) AppIcons.VolumeOff else AppIcons.VolumeUp,
-                                        contentDescription = stringResource(if (muted) R.string.cd_unmute else R.string.cd_mute),
-                                        modifier = Modifier.size(24.dp * s),
-                                    )
-                                }
+                            }
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(if (narrow) 4.dp else 10.dp),
+                        ) {
+                            BouncyTonalButton(onClick = onRewind, size = 44.dp * s, animations = settings.animations) {
+                                Icon(
+                                    AppIcons.Replay5,
+                                    contentDescription = stringResource(R.string.cd_rewind_5),
+                                    modifier = Modifier.size(22.dp * s),
+                                )
+                            }
+                            PlayPauseButton(
+                                isPlaying = isPlaying,
+                                ended = ended,
+                                animations = settings.animations,
+                                scale = s,
+                                onClick = onTogglePlay,
+                            )
+                            BouncyTonalButton(onClick = onForward, size = 44.dp * s, animations = settings.animations) {
+                                Icon(
+                                    AppIcons.Forward5,
+                                    contentDescription = stringResource(R.string.cd_forward_5),
+                                    modifier = Modifier.size(22.dp * s),
+                                )
+                            }
+                        }
+
+                        Row(
+                            Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.IconToggleButton(
+                                checked = fillScreen,
+                                onCheckedChange = { onFill() },
+                                modifier = Modifier.size(40.dp * s),
+                                colors = androidx.compose.material3.IconButtonDefaults.iconToggleButtonColors(
+                                    checkedContainerColor = scheme.secondaryContainer,
+                                    checkedContentColor = scheme.onSecondaryContainer,
+                                ),
+                            ) {
+                                Icon(AppIcons.Frame, contentDescription = null, modifier = Modifier.size(22.dp * s))
+                            }
+                            androidx.compose.material3.IconToggleButton(
+                                checked = muted,
+                                onCheckedChange = { onMute() },
+                                modifier = Modifier.size(40.dp * s),
+                                colors = androidx.compose.material3.IconButtonDefaults.iconToggleButtonColors(
+                                    checkedContainerColor = scheme.errorContainer,
+                                    checkedContentColor = scheme.onErrorContainer,
+                                ),
+                            ) {
+                                Icon(
+                                    if (muted) AppIcons.VolumeOff else AppIcons.VolumeUp,
+                                    contentDescription = stringResource(if (muted) R.string.cd_unmute else R.string.cd_mute),
+                                    modifier = Modifier.size(22.dp * s),
+                                )
                             }
                         }
                     }
@@ -1262,6 +1266,33 @@ internal fun PlayerPanels(
             }
         }
     }
+}
+
+/** XLC: botón tonal redondo que rebota al pulsarlo */
+@Composable
+private fun BouncyTonalButton(
+    onClick: () -> Unit,
+    size: Dp,
+    animations: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val sc by animateFloatAsState(
+        targetValue = if (pressed && animations) 0.84f else 1f,
+        animationSpec = spring(dampingRatio = 0.4f, stiffness = 650f),
+        label = "tonalPress",
+    )
+    androidx.compose.material3.FilledTonalIconButton(
+        onClick = onClick,
+        interactionSource = interaction,
+        modifier = Modifier
+            .size(size)
+            .graphicsLayer {
+                scaleX = sc
+                scaleY = sc
+            },
+    ) { content() }
 }
 
 /**
@@ -1280,24 +1311,16 @@ private fun GlassPanel(
     body: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val ambientGlass = LocalAmbientBackdrop.current
-    val glassOn = ambientGlass != null && ambientGlass.enabled
+    val shape = if (roundAll) RoundedCornerShape(corner) else RoundedCornerShape(topStart = corner, topEnd = corner)
+    // XLC: superficie Material 3 sólida (surfaceContainerHigh), sin blur ni vidrio
     Surface(
-        shape = if (roundAll) RoundedCornerShape(corner) else RoundedCornerShape(topStart = corner, topEnd = corner),
-        color = if (glassOn) Color.Transparent else scheme.surfaceContainer,
-        contentColor = content,
-        tonalElevation = if (glassOn) 0.dp else 3.dp,
+        shape = shape,
+        color = scheme.surfaceContainerHigh,
+        contentColor = scheme.onSurface,
+        tonalElevation = 2.dp,
+        shadowElevation = if (roundAll) 6.dp else 0.dp,
         modifier = modifier
             .fillMaxWidth()
-            .glassSurface(
-                state = ambientGlass,
-                tint = scheme.surfaceContainer.copy(alpha = 0.50f),
-                fallback = scheme.surfaceContainer,
-                corner = corner,
-                border = roundAll && settings.playerBorder == 0,
-                extendBottom = extendBottom,
-                frost = if (ambientGlass?.style?.forceRefraction == true) 0.16f else 0f,
-            )
             .panelBorder(settings.playerBorder, shift, scheme.primary, scheme.tertiary, corner, roundAll),
     ) {
         body()
@@ -1380,11 +1403,17 @@ private fun PlayPauseButton(
         isPlaying -> 1
         else -> 0
     }
+    val corner by animateDpAsState(
+        targetValue = if (isPlaying) 18.dp * scale else 30.dp * scale,
+        animationSpec = if (animations) spring(dampingRatio = 0.5f, stiffness = 400f) else tween(0),
+        label = "playMorph",
+    )
     FilledIconButton(
         onClick = onClick,
         interactionSource = interaction,
+        shape = RoundedCornerShape(corner),
         modifier = Modifier
-            .size(46.dp * scale)
+            .size(60.dp * scale)
             .graphicsLayer {
                 scaleX = pressScale
                 scaleY = pressScale
@@ -1409,7 +1438,7 @@ private fun PlayPauseButton(
                     else -> AppIcons.Play
                 },
                 contentDescription = null,
-                modifier = Modifier.size(28.dp * scale),
+                modifier = Modifier.size(30.dp * scale),
             )
         }
     }

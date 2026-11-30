@@ -91,6 +91,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -770,8 +771,12 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                         } else {
                             AnimatedVisibility(
                                 visible = !selectionActive,
-                                enter = fadeIn() + scaleIn(initialScale = 0.9f),
-                                exit = fadeOut() + scaleOut(targetScale = 0.9f),
+                                enter = fadeIn(tween(220)) + scaleIn(initialScale = 0.8f) +
+                                    androidx.compose.animation.slideInVertically(
+                                        androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 420f),
+                                    ) { it },
+                                exit = fadeOut(tween(160)) + scaleOut(targetScale = 0.85f) +
+                                    androidx.compose.animation.slideOutVertically(tween(200)) { it / 2 },
                                 modifier = Modifier.align(Alignment.BottomCenter),
                             ) {
                                 HorizontalFloatingToolbar(
@@ -784,9 +789,16 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                     content = {
                                         navTabs.forEach { item ->
                                             val isSel = (navScrub.hoveredTab ?: tab) == item.id
+                                            val navPress = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                                            val navPressed by navPress.collectIsPressedAsState()
+                                            val navScale by androidx.compose.animation.core.animateFloatAsState(
+                                                targetValue = if (navPressed) 0.88f else 1f,
+                                                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f),
+                                                label = "navPress",
+                                            )
                                             val animatedPadding by animateDpAsState(
                                                 targetValue = if (isSel) 20.dp else 12.dp,
-                                                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                                                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 500f),
                                                 label = "navPadding",
                                             )
                                             val containerColor by animateColorAsState(
@@ -813,8 +825,13 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                                 shape = CircleShape,
                                                 color = containerColor,
                                                 contentColor = contentColor,
+                                                interactionSource = navPress,
                                                 modifier = Modifier
                                                     .height(48.dp)
+                                                    .graphicsLayer {
+                                                        scaleX = navScale
+                                                        scaleY = navScale
+                                                    }
                                                     .navBarScrubItem(navScrub, item.id),
                                             ) {
                                                 Row(

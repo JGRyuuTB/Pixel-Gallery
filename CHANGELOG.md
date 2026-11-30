@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 1.19.0
+
+- ✨ La app pasa a llamarse **XLC Gallery** (en español "Galería XLC", y traducido en todos los idiomas).
+- 🎬 Reproductor de vídeo rediseñado en **Material 3 sólido, sin desenfoque**: una sola tarjeta con barra de progreso, tiempos, botón de reproducir más grande que cambia de forma (círculo ↔ cuadrado redondeado), botones tonales de ±5 s con rebote, velocidades 0.25×–2× y botones de encuadre/silencio que se iluminan al activarse.
+- 🧭 Barra de navegación con animaciones: los iconos hacen un "pop" elástico con giro al seleccionarse, rebote al pulsar y la barra entra deslizándose con muelle.
+- 🖼️ Nuevo icono por defecto: una **X** sobre una foto con degradado violeta.
+- Kotlin 2.4.21 (arregla el fallo de compilación al resolver el plugin de Compose).
+- Las copias editadas se guardan en Pictures/XLC Gallery.
+
 ## 1.18.0
 
 - 🦀 **Núcleo en Rust** (`rust/` → `libpixelcore.so`, sin dependencias, JNI hecho a mano): orden de la biblioteca, álbumes, agrupación por día, formatos de duración/tamaño, tamaño de miniaturas, comparación de versiones y lectura del JSON del actualizador.

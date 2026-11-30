@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="app/banner.png" width="70%" alt="Pixel Gallery banner">
+  <img src="app/banner.png" width="70%" alt="XLC Gallery banner">
 </p>
 
-# Pixel Gallery You 🖼️
+# XLC Gallery 🖼️
 
 <p align="center">
   <b>An open-source photo and video gallery for Android</b><br>

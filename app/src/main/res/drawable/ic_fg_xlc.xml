@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XLC Gallery: foto (tarjeta con montañas) y una X en degradado coral/cian -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- sombra de la tarjeta -->
+    <path android:fillColor="#40100A3A"
+        android:pathData="M42,32.5 H66 A12,12 0 0 1 78,44.5 V68.5 A12,12 0 0 1 66,80.5 H42 A12,12 0 0 1 30,68.5 V44.5 A12,12 0 0 1 42,32.5 Z" />
+    <group>
+        <clip-path android:pathData="M42,30 H66 A12,12 0 0 1 78,42 V66 A12,12 0 0 1 66,78 H42 A12,12 0 0 1 30,66 V42 A12,12 0 0 1 42,30 Z" />
+        <path android:pathData="M42,30 H66 A12,12 0 0 1 78,42 V66 A12,12 0 0 1 66,78 H42 A12,12 0 0 1 30,66 V42 A12,12 0 0 1 42,30 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear"
+                    android:startX="30" android:startY="30" android:endX="78" android:endY="78"
+                    android:startColor="#FFFFFFFF" android:endColor="#FFEDE6FF" />
+            </aapt:attr>
+        </path>
+        <!-- montañas -->
+        <path android:fillColor="#FFD3C7FF"
+            android:pathData="M28,80 V69 L41,57 L51,66 L60,58 L80,75 V80 Z" />
+        <path android:fillColor="#FFB9A6FF"
+            android:pathData="M28,80 V74 L38,67 L47,73 L58,65 L80,79 V80 Z" />
+        <!-- sol -->
+        <path android:fillColor="#FFFFC94D"
+            android:pathData="M54,37.2 m-3.3,0 a3.3,3.3 0 1 0 6.6,0 a3.3,3.3 0 1 0 -6.6,0" />
+    </group>
+    <!-- X: trazo 1 -->
+    <path android:pathData="M42,42 L66,66"
+        android:strokeWidth="8.5" android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear"
+                android:startX="42" android:startY="42" android:endX="66" android:endY="66"
+                android:startColor="#FFFF4F86" android:endColor="#FFFF9A4D" />
+        </aapt:attr>
+    </path>
+    <!-- X: trazo 2 -->
+    <path android:pathData="M66,42 L42,66"
+        android:strokeWidth="8.5" android:strokeLineCap="round" android:strokeAlpha="0.95">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear"
+                android:startX="66" android:startY="42" android:endX="42" android:endY="66"
+                android:startColor="#FF3FD5FF" android:endColor="#FF6A5CFF" />
+        </aapt:attr>
+    </path>
+</vector>
