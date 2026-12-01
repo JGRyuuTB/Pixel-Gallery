@@ -82,6 +82,16 @@ class _PixelGalleryAppState extends State<PixelGalleryApp> {
             colorScheme: darkScheme,
             scaffoldBackgroundColor: _pureBlack ? Colors.black : null,
           ),
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(
+                textScaler: TextScaler.linear(_displayScale),
+                disableAnimations: !_animations,
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           home: GalleryShell(onSettingsChanged: _loadSettings),
         );
       },
@@ -107,6 +117,9 @@ class _GalleryShellState extends State<GalleryShell> {
   double _blur = 0;
   int _haptics = 2;
   int _navAccent = 1;
+  double _displayScale = 1;
+  double _navHeight = 68;
+  bool _animations = true;
 
   static const _destinations = <NavigationDestination>[
     NavigationDestination(
@@ -149,6 +162,9 @@ class _GalleryShellState extends State<GalleryShell> {
       _blur = (p.getDouble('gallery_blur') ?? 0).clamp(0, 100).toDouble();
       _haptics = (p.getInt('gallery_haptics') ?? 2).clamp(0, 3).toInt();
       _navAccent = (p.getInt('gallery_nav_accent') ?? 1).clamp(0, 2).toInt();
+      _displayScale = (p.getDouble('gallery_display_scale') ?? 1).clamp(0.85, 1.2).toDouble();
+      _navHeight = (p.getDouble('gallery_nav_height') ?? 68).clamp(60, 84).toDouble();
+      _animations = p.getBool('gallery_animations') ?? true;
     });
   }
 
@@ -166,7 +182,7 @@ class _GalleryShellState extends State<GalleryShell> {
         : RoundedRectangleBorder(borderRadius: BorderRadius.circular(_indicator == 2 ? 8 : 24));
     final accent = switch (_navAccent) { 0 => colors.primary, 2 => colors.tertiary, _ => colors.secondary };
     final navigation = NavigationBar(
-      height: 68,
+      height: _navHeight,
       elevation: 0,
       backgroundColor: Colors.transparent,
       indicatorColor: _indicator == 2 ? accent.withValues(alpha: 0.18) : accent.withValues(alpha: 0.18),
