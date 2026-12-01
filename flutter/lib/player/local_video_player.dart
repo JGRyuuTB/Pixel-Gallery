@@ -59,14 +59,14 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
   Future<void> _openLocalFile() async {
     try {
       final preferences = await SharedPreferences.getInstance();
-      _progressStyle = (preferences.getInt('gallery_progress_style') ?? 0).clamp(0, 6);
+      _progressStyle = (preferences.getInt('gallery_progress_style') ?? 0).clamp(0, 6).toInt();
       _floatingPanel = preferences.getBool('gallery_player_floating') ?? false;
-      _panelBorder = (preferences.getInt('gallery_player_border') ?? 0).clamp(0, 2);
-      _panelWidth = (preferences.getDouble('gallery_player_width') ?? 100).clamp(75, 100);
-      _panelThickness = (preferences.getDouble('gallery_player_thickness') ?? 100).clamp(85, 150);
-      _panelSize = (preferences.getDouble('gallery_player_size') ?? 100).clamp(80, 130);
-      _panelBottom = (preferences.getDouble('gallery_player_bottom') ?? 0).clamp(0, 60);
-      _panelAlign = (preferences.getInt('gallery_player_align') ?? 1).clamp(0, 2);
+      _panelBorder = (preferences.getInt('gallery_player_border') ?? 0).clamp(0, 2).toInt();
+      _panelWidth = (preferences.getDouble('gallery_player_width') ?? 100).clamp(75, 100).toDouble();
+      _panelThickness = (preferences.getDouble('gallery_player_thickness') ?? 100).clamp(85, 150).toDouble();
+      _panelSize = (preferences.getDouble('gallery_player_size') ?? 100).clamp(80, 130).toDouble();
+      _panelBottom = (preferences.getDouble('gallery_player_bottom') ?? 0).clamp(0, 60).toDouble();
+      _panelAlign = (preferences.getInt('gallery_player_align') ?? 1).clamp(0, 2).toInt();
       final file = await widget.asset.file;
       if (file == null) {
         throw StateError('El archivo multimedia ya no está disponible.');
