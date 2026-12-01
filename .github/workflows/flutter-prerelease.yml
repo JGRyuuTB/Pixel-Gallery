@@ -46,11 +46,11 @@ jobs:
           settings = Path("android/settings.gradle.kts")
           settings_source = settings.read_text()
           import re
-          match = re.search(r"(pluginManagement\\s*\\{.*?repositories\\s*\\{)(.*?)(\\n\\s*\\})", settings_source, re.S)
+          match = re.search(r"(pluginManagement\s*\{.*?repositories\s*\{)(.*?)(\n\s*\})", settings_source, re.S)
           if not match:
               raise SystemExit("Could not find pluginManagement repositories in settings.gradle.kts")
           if "mavenCentral()" not in match.group(2):
-              settings_source = settings_source[:match.start(2)] + match.group(2) + "\\n        mavenCentral()" + settings_source[match.end(2):]
+              settings_source = settings_source[:match.start(2)] + match.group(2) + "\n        mavenCentral()" + settings_source[match.end(2):]
               settings.write_text(settings_source)
 
           gradle_file = Path("android/app/build.gradle.kts")
