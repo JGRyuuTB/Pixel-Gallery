@@ -1,4 +1,4 @@
-name: Flutter migration checks
+name: Flutter migration checks + Android APK
 
 on:
   push:
@@ -26,12 +26,34 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.1"
           channel: stable
           cache: true
+
+      - name: Generate isolated Android host
+        run: flutter create --platforms=android --project-name pixel_gallery --org com.GalleryYou .
+
+      - name: Set VLC minimum Android SDK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          gradle_file = Path("android/app/build.gradle.kts")
+          source = gradle_file.read_text()
+          expected = "minSdk = flutter.minSdkVersion"
+          if expected not in source:
+              raise SystemExit("Could not find Flutter template minSdk declaration")
+          gradle_file.write_text(source.replace(expected, "minSdk = 29", 1))
+          PY
 
       - name: Resolve packages
         run: flutter pub get
@@ -41,3 +63,14 @@ jobs:
 
       - name: Run widget tests
         run: flutter test --no-pub
+
+      - name: Build Android debug APK
+        run: flutter build apk --debug
+
+      - name: Upload installable test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-gallery-flutter-vlc-debug
+          path: flutter/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
