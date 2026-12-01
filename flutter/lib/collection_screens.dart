@@ -4,6 +4,7 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'player/local_video_player.dart';
 import 'core/rust_media_bridge.dart';
+import 'settings/player_engine_settings.dart';
 
 class AlbumsScreen extends StatefulWidget {
   const AlbumsScreen({super.key});
@@ -160,9 +161,11 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
   int themeMode=0,columns=3,labels=1,indicator=0,haptics=2,progress=0;
   double blur=0;
   String query='';
+  PlayerEngine engine = PlayerEngine.media3;
   @override void initState(){super.initState();load();}
   Future<void> load() async {
     final p=await SharedPreferences.getInstance();
+    final selectedEngine = await PlayerEngineSettings.load();
     if(!mounted)return;
     setState((){
       themeMode=p.getInt('gallery_theme_mode')??0;
@@ -178,6 +181,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       floating=p.getBool('gallery_nav_floating')??true;
       hideScroll=p.getBool('gallery_nav_hide_scroll')??false;
       progress=p.getInt('gallery_progress_style')??0;
+      engine=selectedEngine;
       loading=false;
     });
   }
@@ -220,6 +224,22 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Animaciones de interfaz'),value:animations,onChanged:(v){setState(()=>animations=v);save('gallery_animations',v);}),
       const Text('Respuesta háptica'),
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Off')),ButtonSegment(value:1,label:Text('Sutil')),ButtonSegment(value:2,label:Text('Equilibrada')),ButtonSegment(value:3,label:Text('Expresiva'))],selected:{haptics},onSelectionChanged:(v){setState(()=>haptics=v.first);save('gallery_haptics',haptics);}),
+    ])); }
+    if (match('motor reproducción Media3 MPV aplicación')) { sections.add(section('Reproducción',[
+      SegmentedButton<PlayerEngine>(
+        segments: const [
+          ButtonSegment(value: PlayerEngine.media3, label: Text('Media3')),
+          ButtonSegment(value: PlayerEngine.mpv, label: Text('MPV')),
+        ],
+        selected: {engine},
+        onSelectionChanged: (v) async {
+          final selected = v.first;
+          setState(() => engine = selected);
+          await PlayerEngineSettings.save(selected);
+        },
+      ),
+      const SizedBox(height: 6),
+      Text(engine == PlayerEngine.media3 ? 'Motor predeterminado de Android.' : 'Motor alternativo con amplia compatibilidad multimedia.', style: Theme.of(context).textTheme.bodySmall),
     ])); }
     if (match('idioma actualizaciones acerca versión aplicación')) { sections.add(section('Aplicación',[
       const ListTile(leading:Icon(Icons.language),title:Text('Idioma'),subtitle:Text('Usar el idioma del dispositivo')),
