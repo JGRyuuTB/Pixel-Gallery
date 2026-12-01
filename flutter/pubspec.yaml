@@ -1,7 +1,7 @@
 name: pixel_gallery
 description: Flutter application layer for Pixel Gallery.
 publish_to: "none"
-version: 1.20.2+43
+version: 1.20.3+44
 
 environment:
   sdk: ">=3.14.0 <4.0.0"
@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
+  dynamic_color: ^2.1.0
   photo_manager: ^3.8.3
   shared_preferences: ^2.5.4
   video_player: ^2.14.1
