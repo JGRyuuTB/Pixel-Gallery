@@ -39,6 +39,7 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
       children: [
@@ -58,22 +59,22 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
           },
           child: const Column(
             children: [
-              const Card(
+              Card(
                 clipBehavior: Clip.antiAlias,
-                child: const RadioListTile<PlayerEngine>(
+                child: RadioListTile<PlayerEngine>(
                   value: PlayerEngine.media3,
-                  title: const Text('Media3'),
-                  subtitle: const Text('Motor predeterminado de Android. Recomendado.'),
-                  secondary: const Icon(Icons.smartphone_rounded),
+                  title: Text('Media3'),
+                  subtitle: Text('Motor predeterminado de Android. Recomendado.'),
+                  secondary: Icon(Icons.smartphone_rounded),
                 ),
               ),
-              const Card(
+              Card(
                 clipBehavior: Clip.antiAlias,
                 child: RadioListTile<PlayerEngine>(
                   value: PlayerEngine.mpv,
-                  title: const Text('MPV'),
-                  subtitle: const Text('Motor alternativo con amplia compatibilidad multimedia.'),
-                  secondary: const Icon(Icons.play_circle_outline_rounded),
+                  title: Text('MPV'),
+                  subtitle: Text('Motor alternativo con amplia compatibilidad multimedia.'),
+                  secondary: Icon(Icons.play_circle_outline_rounded),
                 ),
               ),
             ],
