@@ -116,12 +116,12 @@ class _GalleryShellState extends State<GalleryShell> {
   bool _floating = true;
   int _labels = 0;
   int _indicator = 0;
-  bool _hideOnScroll = false;
+  bool _hideOnScroll = true;
   bool _navVisible = true;
-  bool _glass = false;
-  double _blur = 0;
+  bool _glass = true;
+  double _blur = 7;
   int _haptics = 2;
-  int _navAccent = 1;
+  int _navAccent = 0;
   double _navHeight = 68;
 
   static const _destinations = <NavigationDestination>[
@@ -160,11 +160,11 @@ class _GalleryShellState extends State<GalleryShell> {
       _floating = p.getBool('gallery_nav_floating') ?? true;
       _labels = p.getInt('gallery_nav_labels') ?? 0;
       _indicator = p.getInt('gallery_nav_indicator') ?? 0;
-      _hideOnScroll = p.getBool('gallery_nav_hide_scroll') ?? false;
-      _glass = p.getBool('gallery_liquid_glass') ?? false;
-      _blur = (p.getDouble('gallery_blur') ?? 0).clamp(0, 100).toDouble();
+      _hideOnScroll = p.getBool('gallery_nav_hide_scroll') ?? true;
+      _glass = p.getBool('gallery_liquid_glass') ?? true;
+      _blur = (p.getDouble('gallery_blur') ?? 7).clamp(0, 100).toDouble();
       _haptics = (p.getInt('gallery_haptics') ?? 2).clamp(0, 3).toInt();
-      _navAccent = (p.getInt('gallery_nav_accent') ?? 1).clamp(0, 2).toInt();
+      _navAccent = (p.getInt('gallery_nav_accent') ?? 0).clamp(0, 2).toInt();
       _displayScale = (p.getDouble('gallery_display_scale') ?? 1).clamp(0.85, 1.2).toDouble();
       _navHeight = (p.getDouble('gallery_nav_height') ?? 68).clamp(60, 84).toDouble();
       _animations = p.getBool('gallery_animations') ?? true;
