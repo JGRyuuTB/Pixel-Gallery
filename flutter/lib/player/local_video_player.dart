@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
@@ -28,6 +29,8 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
   bool _controlsVisible = true;
   bool _muted = false;
   bool _fillScreen = false;
+  bool _compactControls = false;
+  bool _cinemaMode = false;
   double _speed = 1;
   double? _dragPosition;
   String? _error;
@@ -182,7 +185,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
   void _scheduleControlsHide() {
     _hideControlsTimer?.cancel();
     if (!_controlsVisible) return;
-    _hideControlsTimer = Timer(const Duration(seconds: 4), () {
+    _hideControlsTimer = Timer(Duration(seconds: _cinemaMode ? 2 : 4), () {
       if (mounted && _isPlaying) {
         setState(() => _controlsVisible = false);
       }
@@ -280,11 +283,11 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                     child: Material(
-                      color: colors.surfaceContainer.withValues(alpha: 0.94),
+                      color: colors.surfaceContainer.withValues(alpha: 0.82),
                       borderRadius: BorderRadius.circular(24),
                       elevation: 3,
                       child: SizedBox(
-                        height: 52,
+                        height: _compactControls ? 44 : 52,
                         child: Row(
                           children: [
                             IconButton(
@@ -300,12 +303,37 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                                 style: theme.textTheme.titleMedium,
                               ),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.only(right: 14),
-                              child: Text(
-                                _engine == PlayerEngine.media3 ? 'Media3' : 'MPV',
-                                style: theme.textTheme.labelMedium,
-                              ),
+                            PopupMenuButton<String>(
+                              tooltip: 'Opciones del reproductor',
+                              onSelected: (value) {
+                                setState(() {
+                                  if (value == 'compact') {
+                                    _compactControls = !_compactControls;
+                                  } else if (value == 'cinema') {
+                                    _cinemaMode = !_cinemaMode;
+                                  }
+                                });
+                                _scheduleControlsHide();
+                              },
+                              itemBuilder: (context) => [
+                                PopupMenuItem(
+                                  value: 'compact',
+                                  child: Text(
+                                    _compactControls
+                                        ? 'Desactivar modo compacto'
+                                        : 'Modo compacto',
+                                  ),
+                                ),
+                                PopupMenuItem(
+                                  value: 'cinema',
+                                  child: Text(
+                                    _cinemaMode
+                                        ? 'Desactivar modo cine'
+                                        : 'Modo cine',
+                                  ),
+                                ),
+                              ],
+                              icon: const Icon(Icons.more_vert_rounded),
                             ),
                           ],
                         ),
@@ -332,11 +360,11 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Material(
-                          color: colors.surfaceContainer.withValues(alpha: 0.95),
+                          color: colors.surfaceContainer.withValues(alpha: 0.84),
                           borderRadius: BorderRadius.circular(18),
                           elevation: 3,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(14, 7, 14, 2),
+                            padding: EdgeInsets.fromLTRB(14, _compactControls ? 3 : 7, 14, 2),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -380,13 +408,13 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: _compactControls ? 5 : 8),
                         Material(
                           color: colors.surfaceContainer.withValues(alpha: 0.95),
                           borderRadius: BorderRadius.circular(26),
                           elevation: 4,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: EdgeInsets.symmetric(horizontal: 8, vertical: _compactControls ? 0 : 3),
                             child: Row(
                               children: [
                                 PopupMenuButton<double>(
@@ -412,11 +440,20 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                                   onPressed: () => _seekBy(const Duration(seconds: -5)),
                                   icon: const Icon(Icons.replay_5_rounded),
                                 ),
-                                IconButton.filledTonal(
-                                  tooltip: _isPlaying ? 'Pausar' : 'Reproducir',
-                                  onPressed: _togglePlayback,
-                                  iconSize: 27,
-                                  icon: Icon(_isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                                AnimatedScale(
+                                  scale: _isPlaying ? 0.96 : 1,
+                                  duration: const Duration(milliseconds: 180),
+                                  curve: Curves.easeOutCubic,
+                                  child: IconButton.filledTonal(
+                                    tooltip: _isPlaying ? 'Pausar' : 'Reproducir',
+                                    onPressed: _togglePlayback,
+                                    iconSize: _compactControls ? 23 : 27,
+                                    icon: Icon(
+                                      _isPlaying
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
+                                    ),
+                                  ),
                                 ),
                                 IconButton(
                                   tooltip: 'Avanzar 5 segundos',
