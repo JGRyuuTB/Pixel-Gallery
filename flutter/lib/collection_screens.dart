@@ -1,0 +1,236 @@
+import 'dart:typed_data';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:photo_manager/photo_manager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'player/local_video_player.dart';
+
+class AlbumsScreen extends StatefulWidget {
+  const AlbumsScreen({super.key});
+  @override State<AlbumsScreen> createState() => _AlbumsScreenState();
+}
+class _AlbumsScreenState extends State<AlbumsScreen> {
+  List<AssetPathEntity> albums = [];
+  bool loading = true;
+  String query = '';
+  @override void initState() { super.initState(); load(); }
+  Future<void> load() async {
+    setState(() => loading = true);
+    final permission = await PhotoManager.requestPermissionExtend();
+    if (!permission.isAuth) { if (mounted) setState(() => loading = false); return; }
+    try {
+      final result = await PhotoManager.getAssetPathList(type: RequestType.common, hasAll: false);
+      if (mounted) setState(() { albums = result; loading = false; });
+    } catch (_) { if (mounted) setState(() => loading = false); }
+  }
+  @override Widget build(BuildContext context) {
+    final shown = albums.where((a) => a.name.toLowerCase().contains(query.toLowerCase())).toList();
+    return Column(children: [
+      Padding(padding: const EdgeInsets.fromLTRB(16,8,16,12),
+        child: SearchBar(hintText: 'Buscar álbumes', leading: const Icon(Icons.search), onChanged: (v) => setState(() => query = v))),
+      Expanded(child: loading ? const Center(child: CircularProgressIndicator()) :
+        shown.isEmpty ? const Center(child: Text('No hay álbumes para mostrar')) :
+        RefreshIndicator(onRefresh: load, child: GridView.builder(
+          padding: const EdgeInsets.fromLTRB(12,0,12,110),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2,crossAxisSpacing: 12,mainAxisSpacing: 12,childAspectRatio: .94),
+          itemCount: shown.length,
+          itemBuilder: (context,i) => _AlbumCard(album: shown[i]),
+        ))),
+    ]);
+  }
+}
+class _AlbumCard extends StatelessWidget {
+  const _AlbumCard({required this.album});
+  final AssetPathEntity album;
+  @override Widget build(BuildContext context) => FutureBuilder<int>(
+    future: album.assetCountAsync,
+    builder: (context,count) => Card(clipBehavior: Clip.antiAlias, child: InkWell(
+      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AlbumDetailScreen(album: album))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: FutureBuilder<List<AssetEntity>>(
+          future: album.getAssetListRange(start: 0,end: 1),
+          builder: (context,snapshot) {
+            final cover = snapshot.data?.isNotEmpty == true ? snapshot.data!.first : null;
+            if (cover == null) return const Center(child: Icon(Icons.photo_album_outlined,size:48));
+            return FutureBuilder<Uint8List?>(
+              future: cover.thumbnailDataWithSize(const ThumbnailSize(480,360)),
+              builder: (context,image) => image.data == null ? const Center(child: CircularProgressIndicator()) : Image.memory(image.data!,fit: BoxFit.cover,width: double.infinity));
+          })),
+        Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+          Text(album.name,maxLines:1,overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.titleSmall),
+          Text((count.data ?? 0).toString() + ' elementos',style:Theme.of(context).textTheme.bodySmall),
+        ])),
+      ]),
+    )),
+  );
+}
+class AlbumDetailScreen extends StatefulWidget {
+  const AlbumDetailScreen({super.key,required this.album});
+  final AssetPathEntity album;
+  @override State<AlbumDetailScreen> createState()=>_AlbumDetailScreenState();
+}
+class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
+  List<AssetEntity> assets=[];
+  bool loading=true;
+  @override void initState(){super.initState();load();}
+  Future<void> load() async {
+    final count=await widget.album.assetCountAsync;
+    final result=await widget.album.getAssetListRange(start:0,end:count);
+    if(mounted)setState(()=>{assets=result,loading=false});
+  }
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:Text(widget.album.name)),
+    body:loading?const Center(child:CircularProgressIndicator()):GridView.builder(
+      padding:const EdgeInsets.all(2),
+      gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3,crossAxisSpacing:2,mainAxisSpacing:2),
+      itemCount:assets.length,
+      itemBuilder:(context,i){
+        final asset=assets[i];
+        return FutureBuilder<Uint8List?>(
+          future:asset.thumbnailDataWithSize(const ThumbnailSize(360,360)),
+          builder:(context,snapshot)=>InkWell(
+            onTap:()=>Navigator.push(context,MaterialPageRoute<void>(builder:(_)=>asset.type==AssetType.video?LocalVideoPlayer(asset:asset):_PhotoPreview(asset:asset))),
+            child:snapshot.data==null?const ColoredBox(color:Colors.black12):Image.memory(snapshot.data!,fit:BoxFit.cover)));
+      }));
+}
+class _PhotoPreview extends StatelessWidget {
+  const _PhotoPreview({required this.asset});
+  final AssetEntity asset;
+  @override Widget build(BuildContext context)=>Scaffold(backgroundColor:Colors.black,appBar:AppBar(backgroundColor:Colors.black,foregroundColor:Colors.white),body:FutureBuilder<Uint8List?>(
+    future:asset.originBytes,builder:(context,s)=>s.data==null?const Center(child:CircularProgressIndicator()):Center(child:InteractiveViewer(child:Image.memory(s.data!,fit:BoxFit.contain)))));
+}
+
+class TrashScreen extends StatefulWidget {
+  const TrashScreen({super.key});
+  @override State<TrashScreen> createState()=>_TrashScreenState();
+}
+class _TrashScreenState extends State<TrashScreen> {
+  static const channel=MethodChannel('com.galleryyou.pixel_gallery/media_trash');
+  List<Map<Object?,Object?>> items=[];
+  bool loading=true;
+  String? error;
+  @override void initState(){super.initState();load();}
+  Future<void> load() async {
+    setState(()=>{loading=true,error=null});
+    try {
+      final result=await channel.invokeListMethod<Object?>('listTrash')??[];
+      if(mounted)setState(()=>{items=result.cast<Map<Object?,Object?>>(),loading=false});
+    } on PlatformException catch(e){if(mounted)setState(()=>{error=e.message??'Papelera no disponible',loading=false});}
+    catch(e){if(mounted)setState(()=>{error=e.toString(),loading=false});}
+  }
+  Future<void> operation(String method,Map<Object?,Object?> item) async {
+    try { await channel.invokeMethod<void>(method,{'uri':item['uri']}); await load(); }
+    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo completar: ' + e.toString())));}
+  }
+  Future<void> empty() async {
+    final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
+      title:const Text('Vaciar papelera'),content:const Text('Los elementos se eliminarán permanentemente.'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Vaciar'))]));
+    if(yes==true){try{await channel.invokeMethod<void>('emptyTrash');await load();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}}
+  }
+  @override Widget build(BuildContext context){
+    if(loading)return const Center(child:CircularProgressIndicator());
+    if(error!=null)return Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.info_outline,size:48),Text(error!,textAlign:TextAlign.center),FilledButton(onPressed:load,child:const Text('Reintentar'))])));
+    if(items.isEmpty)return const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.delete_outline,size:56),SizedBox(height:12),Text('La papelera está vacía'),Text('Los archivos eliminados aparecerán aquí.')]));
+    return Column(children:[
+      Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),child:Row(children:[Expanded(child:Text(items.length.toString()+' elementos · se eliminan a los 30 días',style:Theme.of(context).textTheme.bodySmall)),TextButton.icon(onPressed:empty,icon:const Icon(Icons.delete_sweep),label:const Text('Vaciar'))])),
+      Expanded(child:RefreshIndicator(onRefresh:load,child:ListView.builder(padding:const EdgeInsets.only(bottom:100),itemCount:items.length,itemBuilder:(context,i){
+        final item=items[i]; final expires=item['expiresMillis'] as int? ?? 0;
+        final days=((expires-DateTime.now().millisecondsSinceEpoch)/86400000).ceil().clamp(0,30);
+        return ListTile(
+          leading:CircleAvatar(child:Icon(item['isVideo']==true?Icons.videocam_outlined:Icons.image_outlined)),
+          title:Text(item['name'] as String? ?? 'Archivo',maxLines:1,overflow:TextOverflow.ellipsis),
+          subtitle:Text(days==0?'Se eliminará pronto':days.toString()+' días restantes'),
+          trailing:PopupMenuButton<String>(onSelected:(v)=>operation(v=='restore'?'restore':'deleteForever',item),itemBuilder:(_)=>const[
+            PopupMenuItem(value:'restore',child:Text('Restaurar')),
+            PopupMenuItem(value:'delete',child:Text('Eliminar definitivamente')),
+          ]));
+      }))),
+    ]);
+  }
+}
+
+class GallerySettingsScreen extends StatefulWidget {
+  const GallerySettingsScreen({super.key,required this.onChanged});
+  final VoidCallback onChanged;
+  @override State<GallerySettingsScreen> createState()=>_GallerySettingsScreenState();
+}
+class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
+  bool loading=true,pureBlack=false,dynamicColors=true,glass=false,animations=true,floating=true,hideScroll=false;
+  int themeMode=0,columns=3,labels=1,indicator=0,haptics=2,progress=0;
+  double blur=0;
+  String query='';
+  @override void initState(){super.initState();load();}
+  Future<void> load() async {
+    final p=await SharedPreferences.getInstance();
+    if(!mounted)return;
+    setState((){
+      themeMode=p.getInt('gallery_theme_mode')??0;
+      pureBlack=p.getBool('gallery_pure_black')??false;
+      dynamicColors=p.getBool('gallery_dynamic_colors')??true;
+      blur=p.getDouble('gallery_blur')??0;
+      glass=p.getBool('gallery_liquid_glass')??false;
+      animations=p.getBool('gallery_animations')??true;
+      haptics=p.getInt('gallery_haptics')??2;
+      columns=p.getInt('gallery_columns')??3;
+      labels=p.getInt('gallery_nav_labels')??1;
+      indicator=p.getInt('gallery_nav_indicator')??0;
+      floating=p.getBool('gallery_nav_floating')??true;
+      hideScroll=p.getBool('gallery_nav_hide_scroll')??false;
+      progress=p.getInt('gallery_progress_style')??0;
+      loading=false;
+    });
+  }
+  Future<void> save(String key,Object value) async {
+    final p=await SharedPreferences.getInstance();
+    if(value is bool)await p.setBool(key,value);
+    if(value is int)await p.setInt(key,value);
+    if(value is double)await p.setDouble(key,value);
+    widget.onChanged();
+  }
+  Widget section(String title,List<Widget> children)=>Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:Theme.of(context).textTheme.titleMedium),const SizedBox(height:8),...children])));
+  bool match(String text)=>query.isEmpty||text.toLowerCase().contains(query.toLowerCase());
+  @override Widget build(BuildContext context){
+    if(loading)return const Center(child:CircularProgressIndicator());
+    final sections=<Widget>[];
+    if(match('tema apariencia claro oscuro amoled colores'))sections.add(section('Apariencia',[
+      SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Sistema')),ButtonSegment(value:1,label:Text('Claro')),ButtonSegment(value:2,label:Text('Oscuro'))],selected:{themeMode},onSelectionChanged:(v){setState(()=>themeMode=v.first);save('gallery_theme_mode',themeMode);}),
+      SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Negro puro AMOLED'),value:pureBlack,onChanged:(v){setState(()=>pureBlack=v);save('gallery_pure_black',v);}),
+      SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Colores dinámicos Material You'),value:dynamicColors,onChanged:(v){setState(()=>dynamicColors=v);save('gallery_dynamic_colors',v);}),
+    ]));
+    if(match('galería columnas cuadrícula'))sections.add(section('Galería',[
+      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Columnas de la cuadrícula'),trailing:Text(columns.toString())),
+      Slider(value:columns.toDouble(),min:2,max:5,divisions:3,onChanged:(v){setState(()=>columns=v.round());save('gallery_columns',columns);}),
+    ]));
+    if(match('navegación barra etiquetas indicadores flotante desplazamiento'))sections.add(section('Barra de navegación',[
+      SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Barra flotante'),value:floating,onChanged:(v){setState(()=>floating=v);save('gallery_nav_floating',v);}),
+      SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Ocultar al desplazarse'),value:hideScroll,onChanged:(v){setState(()=>hideScroll=v);save('gallery_nav_hide_scroll',v);}),
+      const Text('Etiquetas'),
+      SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Siempre')),ButtonSegment(value:1,label:Text('Activa')),ButtonSegment(value:2,label:Text('Iconos'))],selected:{labels},onSelectionChanged:(v){setState(()=>labels=v.first);save('gallery_nav_labels',labels);}),
+      const SizedBox(height:8),const Text('Indicador'),
+      SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Píldora')),ButtonSegment(value:1,label:Text('Burbuja')),ButtonSegment(value:2,label:Text('Punto'))],selected:{indicator},onSelectionChanged:(v){setState(()=>indicator=v.first);save('gallery_nav_indicator',indicator);}),
+    ]));
+    if(match('reproductor progreso estilo onda hilo píldora puntos ecualizador neón'))sections.add(section('Reproductor · estilo de progreso',[
+      Wrap(spacing:6,runSpacing:6,children:List.generate(7,(i)=>ChoiceChip(label:Text(['Clásico','Onda','Hilo','Píldora','Puntos','Ecualizador','Neón'][i]),selected:progress==i,onSelected:(_){setState(()=>progress=i);save('gallery_progress_style',i);}))),
+    ]));
+    if(match('efectos desenfoque blur liquid glass animaciones háptica vibración'))sections.add(section('Efectos y respuesta',[
+      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Intensidad del desenfoque'),trailing:Text(blur.round().toString()+'%')),
+      Slider(value:blur,min:0,max:100,onChanged:(v){setState(()=>blur=v);save('gallery_blur',v);}),
+      SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Liquid Glass'),value:glass,onChanged:(v){setState(()=>glass=v);save('gallery_liquid_glass',v);}),
+      SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Animaciones de interfaz'),value:animations,onChanged:(v){setState(()=>animations=v);save('gallery_animations',v);}),
+      const Text('Respuesta háptica'),
+      SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Off')),ButtonSegment(value:1,label:Text('Sutil')),ButtonSegment(value:2,label:Text('Equilibrada')),ButtonSegment(value:3,label:Text('Expresiva'))],selected:{haptics},onSelectionChanged:(v){setState(()=>haptics=v.first);save('gallery_haptics',haptics);}),
+    ]));
+    if(match('idioma actualizaciones acerca versión aplicación'))sections.add(section('Aplicación',[
+      const ListTile(leading:Icon(Icons.language),title:Text('Idioma'),subtitle:Text('Usar el idioma del dispositivo')),
+      const ListTile(leading:Icon(Icons.system_update),title:Text('Actualizaciones'),subtitle:Text('La comprobación automática requiere el servicio de actualización nativo')),
+      const ListTile(leading:Icon(Icons.info_outline),title:Text('Acerca de Pixel Gallery'),subtitle:Text('Galería local · Flutter + Rust')),
+    ]));
+    return ListView(padding:const EdgeInsets.fromLTRB(16,8,16,120),children:[
+      SearchBar(hintText:'Buscar ajustes',leading:const Icon(Icons.search),onChanged:(v)=>setState(()=>query=v)),
+      const SizedBox(height:12),
+      if(sections.isEmpty)const Padding(padding:EdgeInsets.all(32),child:Center(child:Text('No se encontraron ajustes'))),
+      ...sections,
+    ]);
+  }
+}
