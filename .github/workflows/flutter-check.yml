@@ -42,7 +42,7 @@ jobs:
       - name: Generate isolated Android host
         run: flutter create --platforms=android --project-name pixel_gallery --org com.GalleryYou .
 
-      - name: Set VLC minimum Android SDK
+      - name: Configure Android media permissions and SDK
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -53,6 +53,19 @@ jobs:
           if expected not in source:
               raise SystemExit("Could not find Flutter template minSdk declaration")
           gradle_file.write_text(source.replace(expected, "minSdk = 29", 1))
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          source = manifest.read_text()
+          marker = "    <application"
+          permissions = """    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+              <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+          """
+          if "android.permission.READ_MEDIA_IMAGES" not in source:
+              if marker not in source:
+                  raise SystemExit("Could not find application element in AndroidManifest.xml")
+              source = source.replace(marker, permissions + marker, 1)
+              manifest.write_text(source)
           PY
 
       - name: Resolve packages
