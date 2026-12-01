@@ -12,8 +12,8 @@ class _GalleryOrdering {
     orders: [
       // Newly downloaded files can carry old capture metadata. Prefer the
       // filesystem/media-store modification date, then capture date.
-      OrderOption(type: OrderOptionType.updateDate, asc: false),
-      OrderOption(type: OrderOptionType.createDate, asc: false),
+      const OrderOption(type: OrderOptionType.updateDate, asc: false),
+      const OrderOption(type: OrderOptionType.createDate, asc: false),
     ],
   );
 }
@@ -242,7 +242,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 icon: const Icon(Icons.lock_open_rounded),
                 label: const Text('Conceder acceso'),
               ),
-              TextButton(
+              const TextButton(
                 onPressed: PhotoManager.openSetting,
                 child: const Text('Abrir ajustes de permisos'),
               ),
