@@ -122,9 +122,10 @@ class _MigrationLanding extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+    return SingleChildScrollView(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -177,6 +178,7 @@ class _MigrationLanding extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
