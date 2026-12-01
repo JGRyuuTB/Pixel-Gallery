@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../lib/settings/player_engine_settings.dart';
+import 'package:pixel_gallery/settings/player_engine_settings.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
