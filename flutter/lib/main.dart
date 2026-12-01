@@ -24,6 +24,8 @@ class _PixelGalleryAppState extends State<PixelGalleryApp> {
   int _themeMode = 0;
   bool _pureBlack = false;
   bool _dynamicColors = true;
+  double _displayScale = 1;
+  bool _animations = true;
 
   @override
   void initState() {
@@ -38,6 +40,8 @@ class _PixelGalleryAppState extends State<PixelGalleryApp> {
       _themeMode = preferences.getInt('gallery_theme_mode') ?? 0;
       _pureBlack = preferences.getBool('gallery_pure_black') ?? false;
       _dynamicColors = preferences.getBool('gallery_dynamic_colors') ?? true;
+      _displayScale = (preferences.getDouble('gallery_display_scale') ?? 1).clamp(0.85, 1.2).toDouble();
+      _animations = preferences.getBool('gallery_animations') ?? true;
     });
   }
 
@@ -118,9 +122,7 @@ class _GalleryShellState extends State<GalleryShell> {
   double _blur = 0;
   int _haptics = 2;
   int _navAccent = 1;
-  double _displayScale = 1;
   double _navHeight = 68;
-  bool _animations = true;
 
   static const _destinations = <NavigationDestination>[
     NavigationDestination(
