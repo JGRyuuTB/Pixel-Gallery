@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_gallery/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('shows the local media gallery and all navigation destinations', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const PixelGalleryApp());
     await tester.pump(const Duration(milliseconds: 400));
 
