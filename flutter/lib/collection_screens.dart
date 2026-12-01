@@ -246,7 +246,6 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
   Widget section(String title,List<Widget> children)=>Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:Theme.of(context).textTheme.titleMedium),const SizedBox(height:8),...children])));
   bool match(String text)=>query.isEmpty||text.toLowerCase().contains(query.toLowerCase());
   @override Widget build(BuildContext context){
-    if(loading)return const Center(child:CircularProgressIndicator());
     final sections=<Widget>[];
     if (match('tema apariencia claro oscuro amoled colores escala tamaño')) { sections.add(section('Apariencia',[
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Sistema')),ButtonSegment(value:1,label:Text('Claro')),ButtonSegment(value:2,label:Text('Oscuro'))],selected:{themeMode},onSelectionChanged:(v){setState(()=>themeMode=v.first);save('gallery_theme_mode',themeMode);}),
@@ -322,6 +321,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
     ])); }
     return ListView(padding:const EdgeInsets.fromLTRB(16,8,16,120),children:[
       SearchBar(hintText:'Buscar ajustes',leading:const Icon(Icons.search),onChanged:(v)=>setState(()=>query=v)),
+      if (loading) const LinearProgressIndicator(),
       const SizedBox(height:12),
       if(sections.isEmpty)const Padding(padding:EdgeInsets.all(32),child:Center(child:Text('No se encontraron ajustes'))),
       ...sections,
