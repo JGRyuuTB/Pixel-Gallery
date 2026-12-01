@@ -145,9 +145,9 @@ class _GalleryShellState extends State<GalleryShell> {
       _indicator = p.getInt('gallery_nav_indicator') ?? 0;
       _hideOnScroll = p.getBool('gallery_nav_hide_scroll') ?? false;
       _glass = p.getBool('gallery_liquid_glass') ?? false;
-      _blur = (p.getDouble('gallery_blur') ?? 0).clamp(0, 100);
-      _haptics = (p.getInt('gallery_haptics') ?? 2).clamp(0, 3);
-      _navAccent = (p.getInt('gallery_nav_accent') ?? 1).clamp(0, 2);
+      _blur = (p.getDouble('gallery_blur') ?? 0).clamp(0, 100).toDouble();
+      _haptics = (p.getInt('gallery_haptics') ?? 2).clamp(0, 3).toInt();
+      _navAccent = (p.getInt('gallery_nav_accent') ?? 1).clamp(0, 2).toInt();
     });
   }
 
