@@ -244,7 +244,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
               ),
               const TextButton(
                 onPressed: PhotoManager.openSetting,
-                child: const Text('Abrir ajustes de permisos'),
+                child: Text('Abrir ajustes de permisos'),
               ),
             ],
           ),
