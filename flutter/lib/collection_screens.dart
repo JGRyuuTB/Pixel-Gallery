@@ -132,24 +132,53 @@ class _TrashScreenState extends State<TrashScreen> {
       actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Vaciar'))]));
     if(yes==true){try{await channel.invokeMethod<void>('emptyTrash');await load();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));}}
   }
+  String _dateLabel(int millis) {
+    final date = DateTime.fromMillisecondsSinceEpoch(millis);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(date.year, date.month, date.day);
+    if (day == today) return 'Hoy';
+    if (day == today.subtract(const Duration(days: 1))) return 'Ayer';
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  }
+
+  Widget _trashTile(Map<Object?, Object?> item) {
+    final expires = item['expiresMillis'] as int? ?? 0;
+    final days = ((expires - DateTime.now().millisecondsSinceEpoch) / 86400000).ceil().clamp(0, 30);
+    return ListTile(
+      leading: CircleAvatar(child: Icon(item['isVideo'] == true ? Icons.videocam_outlined : Icons.image_outlined)),
+      title: Text(item['name'] as String? ?? 'Archivo', maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(days == 0 ? 'Se eliminará pronto' : '$days días restantes'),
+      trailing: PopupMenuButton<String>(
+        onSelected: (value) => operation(value == 'restore' ? 'restore' : 'deleteForever', item),
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: 'restore', child: Text('Restaurar')),
+          PopupMenuItem(value: 'delete', child: Text('Eliminar definitivamente')),
+        ],
+      ),
+    );
+  }
+
   @override Widget build(BuildContext context){
     if(loading)return const Center(child:CircularProgressIndicator());
     if(error!=null)return Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.info_outline,size:48),Text(error!,textAlign:TextAlign.center),FilledButton(onPressed:load,child:const Text('Reintentar'))])));
     if(items.isEmpty)return const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.delete_outline,size:56),SizedBox(height:12),Text('La papelera está vacía'),Text('Los archivos eliminados aparecerán aquí.')]));
+    final groups = <String, List<Map<Object?, Object?>>>{};
+    for (final item in items) {
+      final millis = item['dateMillis'] as int? ?? 0;
+      groups.putIfAbsent(_dateLabel(millis), () => <Map<Object?, Object?>>[]).add(item);
+    }
     return Column(children:[
       Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),child:Row(children:[Expanded(child:Text('${items.length} elementos · se eliminan a los 30 días',style:Theme.of(context).textTheme.bodySmall)),TextButton.icon(onPressed:empty,icon:const Icon(Icons.delete_sweep),label:const Text('Vaciar'))])),
-      Expanded(child:RefreshIndicator(onRefresh:load,child:ListView.builder(padding:const EdgeInsets.only(bottom:100),itemCount:items.length,itemBuilder:(context,i){
-        final item=items[i]; final expires=item['expiresMillis'] as int? ?? 0;
-        final days=((expires-DateTime.now().millisecondsSinceEpoch)/86400000).ceil().clamp(0,30);
-        return ListTile(
-          leading:CircleAvatar(child:Icon(item['isVideo']==true?Icons.videocam_outlined:Icons.image_outlined)),
-          title:Text(item['name'] as String? ?? 'Archivo',maxLines:1,overflow:TextOverflow.ellipsis),
-          subtitle:Text(days == 0 ? 'Se eliminará pronto' : '$days días restantes'),
-          trailing:PopupMenuButton<String>(onSelected:(v)=>operation(v=='restore'?'restore':'deleteForever',item),itemBuilder:(_)=>const[
-            PopupMenuItem(value:'restore',child:Text('Restaurar')),
-            PopupMenuItem(value:'delete',child:Text('Eliminar definitivamente')),
-          ]));
-      }))),
+      Expanded(child:RefreshIndicator(onRefresh:load,child:ListView(
+        padding:const EdgeInsets.only(bottom:100),
+        children:[
+          for (final group in groups.entries) ...[
+            Padding(padding:const EdgeInsets.fromLTRB(16,16,16,6),child:Text(group.key,style:Theme.of(context).textTheme.titleSmall)),
+            for (final item in group.value) _trashTile(item),
+          ],
+        ],
+      ))),
     ]);
   }
 }
