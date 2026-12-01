@@ -7,6 +7,14 @@ import '../player/local_video_player.dart';
 
 enum GalleryFilter { all, photos, videos }
 
+class _GalleryOrdering {
+  static const FilterOptionGroup newestFirst = FilterOptionGroup(
+    orders: [
+      OrderOption(type: OrderOptionType.updateDate, asc: false),
+    ],
+  );
+}
+
 class GalleryScreen extends StatefulWidget {
   const GalleryScreen({super.key});
 
@@ -82,6 +90,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       final paths = await PhotoManager.getAssetPathList(
         type: _requestType,
         onlyAll: true,
+        filterOption: _GalleryOrdering.newestFirst,
       );
       final assets = paths.isEmpty
           ? <AssetEntity>[]
@@ -111,6 +120,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       final paths = await PhotoManager.getAssetPathList(
         type: _requestType,
         onlyAll: true,
+        filterOption: _GalleryOrdering.newestFirst,
       );
       if (paths.isNotEmpty) {
         final next = await paths.first.getAssetListPaged(
@@ -127,7 +137,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
         _hasMore = false;
       }
     } catch (error) {
-      if (mounted) setState(() => _error = 'Error al cargar más archivos: $error');
+      if (mounted) {
+        setState(() => _error = 'Error al cargar más archivos: $error');
+      }
     } finally {
       if (mounted) setState(() => _loadingMore = false);
     }
@@ -173,9 +185,21 @@ class _GalleryScreenState extends State<GalleryScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: SegmentedButton<GalleryFilter>(
             segments: const [
-              ButtonSegment(value: GalleryFilter.all, label: Text('Todo'), icon: Icon(Icons.grid_view_rounded)),
-              ButtonSegment(value: GalleryFilter.photos, label: Text('Fotos'), icon: Icon(Icons.photo_outlined)),
-              ButtonSegment(value: GalleryFilter.videos, label: Text('Vídeos'), icon: Icon(Icons.videocam_outlined)),
+              ButtonSegment(
+                value: GalleryFilter.all,
+                label: Text('Todo'),
+                icon: Icon(Icons.grid_view_rounded),
+              ),
+              ButtonSegment(
+                value: GalleryFilter.photos,
+                label: Text('Fotos'),
+                icon: Icon(Icons.photo_outlined),
+              ),
+              ButtonSegment(
+                value: GalleryFilter.videos,
+                label: Text('Vídeos'),
+                icon: Icon(Icons.videocam_outlined),
+              ),
             ],
             selected: {_filter},
             onSelectionChanged: (selection) => _changeFilter(selection.first),
@@ -199,18 +223,25 @@ class _GalleryScreenState extends State<GalleryScreen> {
             children: [
               const Icon(Icons.photo_library_outlined, size: 56),
               const SizedBox(height: 16),
-              Text('Permiso de fotos y vídeos', style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'Permiso de fotos y vídeos',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 8),
-              const Text('Pixel Gallery necesita acceso a tu biblioteca para mostrar todas las imágenes y vídeos del dispositivo. No se seleccionan archivos manualmente.'),
+              const Text(
+                'Pixel Gallery necesita acceso a tu biblioteca para mostrar '
+                'todas las imágenes y vídeos del dispositivo. No se '
+                'seleccionan archivos manualmente.',
+              ),
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: _requestAccessAndLoad,
                 icon: const Icon(Icons.lock_open_rounded),
                 label: const Text('Conceder acceso'),
               ),
-              const TextButton(
+              TextButton(
                 onPressed: PhotoManager.openSetting,
-                child: Text('Abrir ajustes de permisos'),
+                child: const Text('Abrir ajustes de permisos'),
               ),
             ],
           ),
@@ -224,7 +255,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
           children: [
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            FilledButton(onPressed: _loadFirstPage, child: const Text('Reintentar')),
+            FilledButton(
+              onPressed: _loadFirstPage,
+              child: const Text('Reintentar'),
+            ),
           ],
         ),
       );
@@ -305,7 +339,11 @@ class _GalleryTile extends StatelessWidget {
                 ),
                 child: const Padding(
                   padding: EdgeInsets.all(5),
-                  child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 20),
+                  child: Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
               ),
             ),
@@ -329,7 +367,9 @@ class _PhotoViewer extends StatelessWidget {
             child: FutureBuilder<Uint8List?>(
               future: asset.originBytes,
               builder: (context, snapshot) {
-                if (snapshot.data == null) return const CircularProgressIndicator();
+                if (snapshot.data == null) {
+                  return const CircularProgressIndicator();
+                }
                 return InteractiveViewer(
                   child: Image.memory(snapshot.data!, fit: BoxFit.contain),
                 );
