@@ -176,7 +176,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                         child: Material(
-                          color: scheme.surfaceContainer.withOpacity(0.92),
+                          color: scheme.surfaceContainer.withValues(alpha: 0.92),
                           borderRadius: BorderRadius.circular(24),
                           elevation: 2,
                           child: SizedBox(
@@ -227,7 +227,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                           children: [
                             // La barra de progreso es un panel independiente del panel de controles.
                             Material(
-                              color: scheme.surfaceContainer.withOpacity(0.94),
+                              color: scheme.surfaceContainer.withValues(alpha: 0.94),
                               borderRadius: BorderRadius.circular(18),
                               elevation: 3,
                               child: Padding(
@@ -238,7 +238,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                                     Row(
                                       children: [
                                         Text(
-                                          _formatTime(Duration(milliseconds: currentMs)),
+                                          _formatTime(Duration(milliseconds: currentMs.toInt())),
                                           style: theme.textTheme.labelMedium,
                                         ),
                                         const Spacer(),
@@ -288,7 +288,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                             const SizedBox(height: 8),
                             // Barra flotante compacta inspirada en PlayerPanels de main.
                             Material(
-                              color: scheme.surfaceContainer.withOpacity(0.94),
+                              color: scheme.surfaceContainer.withValues(alpha: 0.94),
                               borderRadius: BorderRadius.circular(26),
                               elevation: 4,
                               child: Padding(
@@ -341,7 +341,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                                       tooltip: _fillScreen ? 'Ajustar al vídeo' : 'Rellenar pantalla',
                                       onPressed: () => setState(() => _fillScreen = !_fillScreen),
                                       color: _fillScreen ? scheme.primary : null,
-                                      icon: const Icon(Icons.fit_screen_rounded),
+                                      icon: const Icon(Icons.aspect_ratio_rounded),
                                     ),
                                     IconButton(
                                       tooltip: _muted ? 'Activar sonido' : 'Silenciar',
@@ -378,7 +378,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Material(
-                      color: scheme.surfaceContainer.withOpacity(0.96),
+                      color: scheme.surfaceContainer.withValues(alpha: 0.96),
                       borderRadius: BorderRadius.circular(24),
                       child: Padding(
                         padding: const EdgeInsets.all(20),
