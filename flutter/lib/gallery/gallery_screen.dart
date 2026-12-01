@@ -10,7 +10,10 @@ enum GalleryFilter { all, photos, videos }
 class _GalleryOrdering {
   static const FilterOptionGroup newestFirst = FilterOptionGroup(
     orders: [
+      // Newly downloaded files can carry old capture metadata. Prefer the
+      // filesystem/media-store modification date, then capture date.
       OrderOption(type: OrderOptionType.updateDate, asc: false),
+      OrderOption(type: OrderOptionType.createDate, asc: false),
     ],
   );
 }
