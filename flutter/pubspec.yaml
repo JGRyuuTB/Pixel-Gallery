@@ -1,0 +1,24 @@
+name: pixel_gallery
+description: Flutter application layer for Pixel Gallery.
+publish_to: "none"
+version: 1.20.0+41
+
+environment:
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.1"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  vlc_player: ^3.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
