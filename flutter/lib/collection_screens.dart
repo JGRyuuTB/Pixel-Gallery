@@ -189,11 +189,11 @@ class GallerySettingsScreen extends StatefulWidget {
   @override State<GallerySettingsScreen> createState()=>_GallerySettingsScreenState();
 }
 class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
-  bool loading=true,pureBlack=false,dynamicColors=true,glass=false,animations=true,floating=true,hideScroll=false;
-  int themeMode=0,columns=3,albumColumns=2,labels=0,indicator=0,haptics=2,progress=0,panelBorder=0,panelAlign=1,navAccent=1;
-  bool floatingPanel=false;
+  bool loading=true,pureBlack=false,dynamicColors=true,glass=true,animations=true,floating=true,hideScroll=true;
+  int themeMode=0,columns=3,albumColumns=2,labels=0,indicator=0,haptics=2,progress=1,panelBorder=0,panelAlign=1,navAccent=0;
+  bool floatingPanel=true;
   double panelWidth=100,panelThickness=100,panelSize=100,panelBottom=0,displayScale=1,navHeight=68;
-  double blur=0;
+  double blur=7;
   String query='';
   PlayerEngine engine = PlayerEngine.media3;
   @override void initState(){super.initState();load();}
@@ -205,26 +205,26 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       themeMode=p.getInt('gallery_theme_mode')??0;
       pureBlack=p.getBool('gallery_pure_black')??false;
       dynamicColors=p.getBool('gallery_dynamic_colors')??true;
-      blur=p.getDouble('gallery_blur')??0;
-      glass=p.getBool('gallery_liquid_glass')??false;
+      blur=p.getDouble('gallery_blur')??7;
+      glass=p.getBool('gallery_liquid_glass')??true;
       animations=p.getBool('gallery_animations')??true;
       haptics=p.getInt('gallery_haptics')??2;
       columns=p.getInt('gallery_columns')??3;
       albumColumns=p.getInt('gallery_album_columns')??2;
       labels=p.getInt('gallery_nav_labels')??0;
       indicator=p.getInt('gallery_nav_indicator')??0;
-      navAccent=p.getInt('gallery_nav_accent')??1;
+      navAccent=p.getInt('gallery_nav_accent')??0;
       displayScale=p.getDouble('gallery_display_scale')??1;
       navHeight=p.getDouble('gallery_nav_height')??68;
       floating=p.getBool('gallery_nav_floating')??true;
-      hideScroll=p.getBool('gallery_nav_hide_scroll')??false;
-      progress=p.getInt('gallery_progress_style')??0;
+      hideScroll=p.getBool('gallery_nav_hide_scroll')??true;
+      progress=p.getInt('gallery_progress_style')??1;
       floatingPanel=p.getBool('gallery_player_floating')??false;
       panelBorder=p.getInt('gallery_player_border')??0;
       panelWidth=p.getDouble('gallery_player_width')??100;
       panelThickness=p.getDouble('gallery_player_thickness')??100;
       panelSize=p.getDouble('gallery_player_size')??100;
-      panelBottom=p.getDouble('gallery_player_bottom')??0;
+      panelBottom=p.getDouble('gallery_player_bottom')??10;
       panelAlign=p.getInt('gallery_player_align')??1;
       engine=selectedEngine;
       loading=false;
