@@ -56,18 +56,18 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
           onChanged: (value) {
             if (value != null) _select(value);
           },
-          child: Column(
+          child: const Column(
             children: [
-              Card(
+              const Card(
                 clipBehavior: Clip.antiAlias,
-                child: RadioListTile<PlayerEngine>(
+                child: const RadioListTile<PlayerEngine>(
                   value: PlayerEngine.media3,
                   title: const Text('Media3'),
                   subtitle: const Text('Motor predeterminado de Android. Recomendado.'),
                   secondary: const Icon(Icons.smartphone_rounded),
                 ),
               ),
-              Card(
+              const Card(
                 clipBehavior: Clip.antiAlias,
                 child: RadioListTile<PlayerEngine>(
                   value: PlayerEngine.mpv,
