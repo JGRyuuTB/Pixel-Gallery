@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -58,7 +57,7 @@ class _AlbumCard extends StatelessWidget {
           })),
         Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
           Text(album.name,maxLines:1,overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.titleSmall),
-          Text((count.data ?? 0).toString() + ' elementos',style:Theme.of(context).textTheme.bodySmall),
+          Text('${count.data ?? 0} elementos',style:Theme.of(context).textTheme.bodySmall),
         ])),
       ]),
     )),
@@ -120,7 +119,7 @@ class _TrashScreenState extends State<TrashScreen> {
   }
   Future<void> operation(String method,Map<Object?,Object?> item) async {
     try { await channel.invokeMethod<void>(method,{'uri':item['uri']}); await load(); }
-    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo completar: ' + e.toString())));}
+    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo completar: $e')));}
   }
   Future<void> empty() async {
     final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
@@ -133,14 +132,14 @@ class _TrashScreenState extends State<TrashScreen> {
     if(error!=null)return Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.info_outline,size:48),Text(error!,textAlign:TextAlign.center),FilledButton(onPressed:load,child:const Text('Reintentar'))])));
     if(items.isEmpty)return const Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.delete_outline,size:56),SizedBox(height:12),Text('La papelera está vacía'),Text('Los archivos eliminados aparecerán aquí.')]));
     return Column(children:[
-      Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),child:Row(children:[Expanded(child:Text(items.length.toString()+' elementos · se eliminan a los 30 días',style:Theme.of(context).textTheme.bodySmall)),TextButton.icon(onPressed:empty,icon:const Icon(Icons.delete_sweep),label:const Text('Vaciar'))])),
+      Padding(padding:const EdgeInsets.symmetric(horizontal:16,vertical:8),child:Row(children:[Expanded(child:Text('${items.length} elementos · se eliminan a los 30 días',style:Theme.of(context).textTheme.bodySmall)),TextButton.icon(onPressed:empty,icon:const Icon(Icons.delete_sweep),label:const Text('Vaciar'))])),
       Expanded(child:RefreshIndicator(onRefresh:load,child:ListView.builder(padding:const EdgeInsets.only(bottom:100),itemCount:items.length,itemBuilder:(context,i){
         final item=items[i]; final expires=item['expiresMillis'] as int? ?? 0;
         final days=((expires-DateTime.now().millisecondsSinceEpoch)/86400000).ceil().clamp(0,30);
         return ListTile(
           leading:CircleAvatar(child:Icon(item['isVideo']==true?Icons.videocam_outlined:Icons.image_outlined)),
           title:Text(item['name'] as String? ?? 'Archivo',maxLines:1,overflow:TextOverflow.ellipsis),
-          subtitle:Text(days==0?'Se eliminará pronto':days.toString()+' días restantes'),
+          subtitle:Text(days == 0 ? 'Se eliminará pronto' : '$days días restantes'),
           trailing:PopupMenuButton<String>(onSelected:(v)=>operation(v=='restore'?'restore':'deleteForever',item),itemBuilder:(_)=>const[
             PopupMenuItem(value:'restore',child:Text('Restaurar')),
             PopupMenuItem(value:'delete',child:Text('Eliminar definitivamente')),
@@ -193,16 +192,16 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
   @override Widget build(BuildContext context){
     if(loading)return const Center(child:CircularProgressIndicator());
     final sections=<Widget>[];
-    if(match('tema apariencia claro oscuro amoled colores'))sections.add(section('Apariencia',[
+    if (match('tema apariencia claro oscuro amoled colores')) { sections.add(section('Apariencia',[
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Sistema')),ButtonSegment(value:1,label:Text('Claro')),ButtonSegment(value:2,label:Text('Oscuro'))],selected:{themeMode},onSelectionChanged:(v){setState(()=>themeMode=v.first);save('gallery_theme_mode',themeMode);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Negro puro AMOLED'),value:pureBlack,onChanged:(v){setState(()=>pureBlack=v);save('gallery_pure_black',v);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Colores dinámicos Material You'),value:dynamicColors,onChanged:(v){setState(()=>dynamicColors=v);save('gallery_dynamic_colors',v);}),
-    ]));
-    if(match('galería columnas cuadrícula'))sections.add(section('Galería',[
+    ])); }
+    if (match('galería columnas cuadrícula')) { sections.add(section('Galería',[
       ListTile(contentPadding:EdgeInsets.zero,title:const Text('Columnas de la cuadrícula'),trailing:Text(columns.toString())),
       Slider(value:columns.toDouble(),min:2,max:5,divisions:3,onChanged:(v){setState(()=>columns=v.round());save('gallery_columns',columns);}),
     ]));
-    if(match('navegación barra etiquetas indicadores flotante desplazamiento'))sections.add(section('Barra de navegación',[
+    if (match('navegación barra etiquetas indicadores flotante desplazamiento')) { sections.add(section('Barra de navegación',[
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Barra flotante'),value:floating,onChanged:(v){setState(()=>floating=v);save('gallery_nav_floating',v);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Ocultar al desplazarse'),value:hideScroll,onChanged:(v){setState(()=>hideScroll=v);save('gallery_nav_hide_scroll',v);}),
       const Text('Etiquetas'),
@@ -210,22 +209,22 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       const SizedBox(height:8),const Text('Indicador'),
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Píldora')),ButtonSegment(value:1,label:Text('Burbuja')),ButtonSegment(value:2,label:Text('Punto'))],selected:{indicator},onSelectionChanged:(v){setState(()=>indicator=v.first);save('gallery_nav_indicator',indicator);}),
     ]));
-    if(match('reproductor progreso estilo onda hilo píldora puntos ecualizador neón'))sections.add(section('Reproductor · estilo de progreso',[
+    if (match('reproductor progreso estilo onda hilo píldora puntos ecualizador neón')) { sections.add(section('Reproductor · estilo de progreso',[
       Wrap(spacing:6,runSpacing:6,children:List.generate(7,(i)=>ChoiceChip(label:Text(['Clásico','Onda','Hilo','Píldora','Puntos','Ecualizador','Neón'][i]),selected:progress==i,onSelected:(_){setState(()=>progress=i);save('gallery_progress_style',i);}))),
     ]));
-    if(match('efectos desenfoque blur liquid glass animaciones háptica vibración'))sections.add(section('Efectos y respuesta',[
-      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Intensidad del desenfoque'),trailing:Text(blur.round().toString()+'%')),
+    if (match('efectos desenfoque blur liquid glass animaciones háptica vibración')) { sections.add(section('Efectos y respuesta',[
+      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Intensidad del desenfoque'),trailing:Text('${blur.round()}%')),
       Slider(value:blur,min:0,max:100,onChanged:(v){setState(()=>blur=v);save('gallery_blur',v);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Liquid Glass'),value:glass,onChanged:(v){setState(()=>glass=v);save('gallery_liquid_glass',v);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Animaciones de interfaz'),value:animations,onChanged:(v){setState(()=>animations=v);save('gallery_animations',v);}),
       const Text('Respuesta háptica'),
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Off')),ButtonSegment(value:1,label:Text('Sutil')),ButtonSegment(value:2,label:Text('Equilibrada')),ButtonSegment(value:3,label:Text('Expresiva'))],selected:{haptics},onSelectionChanged:(v){setState(()=>haptics=v.first);save('gallery_haptics',haptics);}),
     ]));
-    if(match('idioma actualizaciones acerca versión aplicación'))sections.add(section('Aplicación',[
+    if (match('idioma actualizaciones acerca versión aplicación')) { sections.add(section('Aplicación',[
       const ListTile(leading:Icon(Icons.language),title:Text('Idioma'),subtitle:Text('Usar el idioma del dispositivo')),
       const ListTile(leading:Icon(Icons.system_update),title:Text('Actualizaciones'),subtitle:Text('La comprobación automática requiere el servicio de actualización nativo')),
       const ListTile(leading:Icon(Icons.info_outline),title:Text('Acerca de Pixel Gallery'),subtitle:Text('Galería local · Flutter + Rust')),
-    ]));
+    ])); }
     return ListView(padding:const EdgeInsets.fromLTRB(16,8,16,120),children:[
       SearchBar(hintText:'Buscar ajustes',leading:const Icon(Icons.search),onChanged:(v)=>setState(()=>query=v)),
       const SizedBox(height:12),
