@@ -98,7 +98,6 @@ class _GalleryShellState extends State<GalleryShell> {
   bool _floating = true;
   int _labels = 0;
   int _indicator = 0;
-  bool _loadingPreferences = true;
   bool _hideOnScroll = false;
   bool _navVisible = true;
 
@@ -139,7 +138,6 @@ class _GalleryShellState extends State<GalleryShell> {
       _labels = p.getInt('gallery_nav_labels') ?? 0;
       _indicator = p.getInt('gallery_nav_indicator') ?? 0;
       _hideOnScroll = p.getBool('gallery_nav_hide_scroll') ?? false;
-      _loadingPreferences = false;
     });
   }
 
@@ -198,9 +196,7 @@ class _GalleryShellState extends State<GalleryShell> {
         },
       ),
       ),
-      bottomNavigationBar: _loadingPreferences
-          ? const SizedBox(height: 8)
-          : AnimatedSlide(
+      bottomNavigationBar: AnimatedSlide(
               offset: _navVisible ? Offset.zero : const Offset(0, 1),
               duration: const Duration(milliseconds: 220),
               child: AnimatedOpacity(
