@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -100,6 +102,10 @@ class _GalleryShellState extends State<GalleryShell> {
   int _indicator = 0;
   bool _hideOnScroll = false;
   bool _navVisible = true;
+  bool _glass = false;
+  double _blur = 0;
+  int _haptics = 2;
+  int _navAccent = 1;
 
   static const _destinations = <NavigationDestination>[
     NavigationDestination(
@@ -138,6 +144,10 @@ class _GalleryShellState extends State<GalleryShell> {
       _labels = p.getInt('gallery_nav_labels') ?? 0;
       _indicator = p.getInt('gallery_nav_indicator') ?? 0;
       _hideOnScroll = p.getBool('gallery_nav_hide_scroll') ?? false;
+      _glass = p.getBool('gallery_liquid_glass') ?? false;
+      _blur = (p.getDouble('gallery_blur') ?? 0).clamp(0, 100);
+      _haptics = (p.getInt('gallery_haptics') ?? 2).clamp(0, 3);
+      _navAccent = (p.getInt('gallery_nav_accent') ?? 1).clamp(0, 2);
     });
   }
 
@@ -153,16 +163,22 @@ class _GalleryShellState extends State<GalleryShell> {
     final indicatorShape = _indicator == 1
         ? const CircleBorder()
         : RoundedRectangleBorder(borderRadius: BorderRadius.circular(_indicator == 2 ? 8 : 24));
+    final accent = switch (_navAccent) { 0 => colors.primary, 2 => colors.tertiary, _ => colors.secondary };
     final navigation = NavigationBar(
       height: 68,
       elevation: 0,
       backgroundColor: Colors.transparent,
-      indicatorColor: _indicator == 2 ? colors.primary.withValues(alpha: 0.18) : colors.secondaryContainer,
+      indicatorColor: _indicator == 2 ? accent.withValues(alpha: 0.18) : accent.withValues(alpha: 0.18),
       indicatorShape: indicatorShape,
       labelBehavior: labelBehavior,
       selectedIndex: _selectedIndex,
       destinations: _destinations,
-      onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+      onDestinationSelected: (index) {
+        if (_haptics == 1) HapticFeedback.selectionClick();
+        if (_haptics == 2) HapticFeedback.lightImpact();
+        if (_haptics == 3) HapticFeedback.mediumImpact();
+        setState(() => _selectedIndex = index);
+      },
     );
     return Scaffold(
       extendBody: true,
@@ -204,12 +220,19 @@ class _GalleryShellState extends State<GalleryShell> {
                 duration: const Duration(milliseconds: 180),
                 child: SafeArea(
                   minimum: EdgeInsets.fromLTRB(_floating ? 14 : 0, 0, _floating ? 14 : 0, _floating ? 10 : 0),
-                  child: Material(
-                    color: colors.surfaceContainer.withValues(alpha: 0.96),
-                    elevation: _floating ? 4 : 0,
+                  child: ClipRRect(
                     borderRadius: BorderRadius.circular(_floating ? 28 : 0),
-                    clipBehavior: Clip.antiAlias,
-                    child: navigation,
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(
+                        sigmaX: _blur / 12,
+                        sigmaY: _blur / 12,
+                      ),
+                      child: Material(
+                        color: colors.surfaceContainer.withValues(alpha: _glass ? 0.72 : 0.96),
+                        elevation: _floating ? 4 : 0,
+                        child: navigation,
+                      ),
+                    ),
                   ),
                 ),
               ),
