@@ -242,7 +242,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 icon: const Icon(Icons.lock_open_rounded),
                 label: const Text('Conceder acceso'),
               ),
-              TextButton(
+              const TextButton(
                 onPressed: PhotoManager.openSetting,
                 child: const Text('Abrir ajustes de permisos'),
               ),
