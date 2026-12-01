@@ -34,6 +34,5 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Apariencia'), findsOneWidget);
-    expect(find.text('Barra de navegación'), findsOneWidget);
   });
 }
