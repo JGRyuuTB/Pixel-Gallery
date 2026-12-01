@@ -158,7 +158,9 @@ class GallerySettingsScreen extends StatefulWidget {
 }
 class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
   bool loading=true,pureBlack=false,dynamicColors=true,glass=false,animations=true,floating=true,hideScroll=false;
-  int themeMode=0,columns=3,labels=1,indicator=0,haptics=2,progress=0;
+  int themeMode=0,columns=3,labels=1,indicator=0,haptics=2,progress=0,panelBorder=0,panelAlign=1;
+  bool floatingPanel=false;
+  double panelWidth=100,panelThickness=100,panelSize=100,panelBottom=0;
   double blur=0;
   String query='';
   PlayerEngine engine = PlayerEngine.media3;
@@ -181,6 +183,13 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       floating=p.getBool('gallery_nav_floating')??true;
       hideScroll=p.getBool('gallery_nav_hide_scroll')??false;
       progress=p.getInt('gallery_progress_style')??0;
+      floatingPanel=p.getBool('gallery_player_floating')??false;
+      panelBorder=p.getInt('gallery_player_border')??0;
+      panelWidth=p.getDouble('gallery_player_width')??100;
+      panelThickness=p.getDouble('gallery_player_thickness')??100;
+      panelSize=p.getDouble('gallery_player_size')??100;
+      panelBottom=p.getDouble('gallery_player_bottom')??0;
+      panelAlign=p.getInt('gallery_player_align')??1;
       engine=selectedEngine;
       loading=false;
     });
@@ -214,8 +223,23 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       const SizedBox(height:8),const Text('Indicador'),
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Píldora')),ButtonSegment(value:1,label:Text('Burbuja')),ButtonSegment(value:2,label:Text('Punto'))],selected:{indicator},onSelectionChanged:(v){setState(()=>indicator=v.first);save('gallery_nav_indicator',indicator);}),
     ])); }
-    if (match('reproductor progreso estilo onda hilo píldora puntos ecualizador neón')) { sections.add(section('Reproductor · estilo de progreso',[
+    if (match('reproductor progreso estilo onda hilo píldora puntos ecualizador neón panel flotante ancho grosor tamaño borde alineación')) { sections.add(section('Reproductor',[
+      const Text('Estilo de progreso'),
       Wrap(spacing:6,runSpacing:6,children:List.generate(7,(i)=>ChoiceChip(label:Text(['Clásico','Onda','Hilo','Píldora','Puntos','Ecualizador','Neón'][i]),selected:progress==i,onSelected:(_){setState(()=>progress=i);save('gallery_progress_style',i);}))),
+      const Divider(height:24),
+      SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Panel flotante'),value:floatingPanel,onChanged:(v){setState(()=>floatingPanel=v);save('gallery_player_floating',v);}),
+      const Text('Borde del panel'),
+      SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Ninguno')),ButtonSegment(value:1,label:Text('Tema')),ButtonSegment(value:2,label:Text('Animado'))],selected:{panelBorder},onSelectionChanged:(v){setState(()=>panelBorder=v.first);save('gallery_player_border',panelBorder);}),
+      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Ancho'),trailing:Text('${panelWidth.round()}%')),
+      Slider(value:panelWidth,min:75,max:100,onChanged:(v){setState(()=>panelWidth=v);save('gallery_player_width',v);}),
+      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Grosor'),trailing:Text('${panelThickness.round()}%')),
+      Slider(value:panelThickness,min:85,max:150,onChanged:(v){setState(()=>panelThickness=v);save('gallery_player_thickness',v);}),
+      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Tamaño de controles'),trailing:Text('${panelSize.round()}%')),
+      Slider(value:panelSize,min:80,max:130,onChanged:(v){setState(()=>panelSize=v);save('gallery_player_size',v);}),
+      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Separación inferior'),trailing:Text('${panelBottom.round()} dp')),
+      Slider(value:panelBottom,min:0,max:60,onChanged:(v){setState(()=>panelBottom=v);save('gallery_player_bottom',v);}),
+      const Text('Alineación del panel'),
+      SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Izquierda')),ButtonSegment(value:1,label:Text('Centro')),ButtonSegment(value:2,label:Text('Derecha'))],selected:{panelAlign},onSelectionChanged:(v){setState(()=>panelAlign=v.first);save('gallery_player_align',panelAlign);}),
     ])); }
     if (match('efectos desenfoque blur liquid glass animaciones háptica vibración')) { sections.add(section('Efectos y respuesta',[
       ListTile(contentPadding:EdgeInsets.zero,title:const Text('Intensidad del desenfoque'),trailing:Text('${blur.round()}%')),
