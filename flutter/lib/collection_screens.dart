@@ -158,7 +158,7 @@ class GallerySettingsScreen extends StatefulWidget {
 }
 class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
   bool loading=true,pureBlack=false,dynamicColors=true,glass=false,animations=true,floating=true,hideScroll=false;
-  int themeMode=0,columns=3,labels=0,indicator=0,haptics=2,progress=0,panelBorder=0,panelAlign=1;
+  int themeMode=0,columns=3,labels=0,indicator=0,haptics=2,progress=0,panelBorder=0,panelAlign=1,navAccent=1;
   bool floatingPanel=false;
   double panelWidth=100,panelThickness=100,panelSize=100,panelBottom=0;
   double blur=0;
@@ -180,6 +180,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       columns=p.getInt('gallery_columns')??3;
       labels=p.getInt('gallery_nav_labels')??0;
       indicator=p.getInt('gallery_nav_indicator')??0;
+      navAccent=p.getInt('gallery_nav_accent')??1;
       floating=p.getBool('gallery_nav_floating')??true;
       hideScroll=p.getBool('gallery_nav_hide_scroll')??false;
       progress=p.getInt('gallery_progress_style')??0;
@@ -222,6 +223,8 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Siempre')),ButtonSegment(value:1,label:Text('Activa')),ButtonSegment(value:2,label:Text('Iconos'))],selected:{labels},onSelectionChanged:(v){setState(()=>labels=v.first);save('gallery_nav_labels',labels);}),
       const SizedBox(height:8),const Text('Indicador'),
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Píldora')),ButtonSegment(value:1,label:Text('Burbuja')),ButtonSegment(value:2,label:Text('Punto'))],selected:{indicator},onSelectionChanged:(v){setState(()=>indicator=v.first);save('gallery_nav_indicator',indicator);}),
+      const SizedBox(height:8),const Text('Color de acento'),
+      SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Primario')),ButtonSegment(value:1,label:Text('Secundario')),ButtonSegment(value:2,label:Text('Terciario'))],selected:{navAccent},onSelectionChanged:(v){setState(()=>navAccent=v.first);save('gallery_nav_accent',navAccent);}),
     ])); }
     if (match('reproductor progreso estilo onda hilo píldora puntos ecualizador neón panel flotante ancho grosor tamaño borde alineación')) { sections.add(section('Reproductor',[
       const Text('Estilo de progreso'),
