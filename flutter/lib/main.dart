@@ -71,10 +71,17 @@ class _GalleryShellState extends State<GalleryShell> {
   @override
   Widget build(BuildContext context) {
     final titles = ['Fotos', 'Álbumes', 'Papelera', 'Ajustes'];
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(titles[_selectedIndex])),
+      extendBody: true,
+      appBar: AppBar(
+        title: Text(titles[_selectedIndex]),
+        scrolledUnderElevation: 0,
+      ),
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
         child: _selectedIndex == 0
             ? const GalleryScreen(key: ValueKey('gallery'))
             : Center(
@@ -82,10 +89,24 @@ class _GalleryShellState extends State<GalleryShell> {
                 child: Text('${titles[_selectedIndex]}: módulo pendiente de migración'),
               ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        destinations: _destinations,
-        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+        child: Material(
+          color: colors.surfaceContainer.withOpacity(0.96),
+          elevation: 4,
+          borderRadius: BorderRadius.circular(28),
+          clipBehavior: Clip.antiAlias,
+          child: NavigationBar(
+            height: 66,
+            elevation: 0,
+            backgroundColor: Colors.transparent,
+            indicatorColor: colors.secondaryContainer,
+            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+            selectedIndex: _selectedIndex,
+            destinations: _destinations,
+            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+          ),
+        ),
       ),
     );
   }
