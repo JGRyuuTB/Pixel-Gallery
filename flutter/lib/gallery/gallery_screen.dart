@@ -58,7 +58,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   Future<void> _loadDisplayPreferences() async {
     final preferences = await SharedPreferences.getInstance();
-    if (mounted) setState(() => _columns = (preferences.getInt('gallery_columns') ?? 3).clamp(2, 5));
+    if (mounted) setState(() => _columns = (preferences.getInt('gallery_columns') ?? 3).clamp(2, 5).toInt());
   }
 
   RequestType get _requestType => switch (_filter) {
