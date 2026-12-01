@@ -5,6 +5,7 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../player/local_video_player.dart';
+import '../core/rust_media_bridge.dart';
 
 enum GalleryFilter { all, photos, videos }
 
@@ -93,6 +94,16 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
   }
 
+  Future<List<AssetEntity>> _sortAssetsWithRust(List<AssetEntity> assets) async {
+    try {
+      final dates = assets.map((asset) => asset.modifiedDateTime.millisecondsSinceEpoch).toList();
+      final order = await RustMediaBridge.sortByDate(dates);
+      return [for (final index in order) if (index >= 0 && index < assets.length) assets[index]];
+    } catch (_) {
+      return assets;
+    }
+  }
+
   Future<void> _loadFirstPage() async {
     setState(() {
       _loading = true;
@@ -107,11 +118,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
       final assets = paths.isEmpty
           ? <AssetEntity>[]
           : await paths.first.getAssetListPaged(page: 0, size: _pageSize);
+      final sortedAssets = await _sortAssetsWithRust(assets);
       if (!mounted) return;
       setState(() {
         _assets
           ..clear()
-          ..addAll(assets);
+          ..addAll(sortedAssets);
         _page = 1;
         _hasMore = assets.length == _pageSize;
         _loading = false;
@@ -140,8 +152,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
           size: _pageSize,
         );
         if (!mounted) return;
+        final sortedNext = await _sortAssetsWithRust(next);
+        if (!mounted) return;
         setState(() {
-          _assets.addAll(next);
+          _assets.addAll(sortedNext);
           _page++;
           _hasMore = next.length == _pageSize;
         });
