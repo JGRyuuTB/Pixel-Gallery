@@ -246,7 +246,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       onRefresh: _loadFirstPage,
       child: GridView.builder(
         controller: _scrollController,
-        padding: const EdgeInsets.fromLTRB(2, 0, 2, 12),
+        padding: const EdgeInsets.fromLTRB(2, 0, 2, 104),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
           crossAxisSpacing: 2,
