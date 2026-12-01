@@ -32,6 +32,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android, armv7-linux-androideabi
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -41,6 +46,14 @@ jobs:
 
       - name: Generate isolated Android host
         run: flutter create --platforms=android --project-name pixel_gallery --org com.GalleryYou .
+
+      - name: Install Android media and Rust bridges
+        run: |
+          mkdir -p android/app/src/main/kotlin/com/GalleryYou/pixel_gallery
+          cp host/android/MainActivity.kt android/app/src/main/kotlin/com/GalleryYou/pixel_gallery/MainActivity.kt
+          mkdir -p android/app/src/main/kotlin/com/GalleryYou/Pixel/core
+          cp host/android/Native.kt android/app/src/main/kotlin/com/GalleryYou/Pixel/core/Native.kt
+          bash host/build-rust.sh
 
       - name: Configure Android media permissions and SDK
         run: |
