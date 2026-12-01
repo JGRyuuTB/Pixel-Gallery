@@ -64,6 +64,11 @@ jobs:
               manifest.write_text(source)
           PY
 
+      - name: Install Android MediaStore trash bridge
+        run: |
+          mkdir -p android/app/src/main/kotlin/com/GalleryYou/pixel_gallery
+          cp host/android/MainActivity.kt android/app/src/main/kotlin/com/GalleryYou/pixel_gallery/MainActivity.kt
+
       - name: Resolve packages
         run: flutter pub get
 
