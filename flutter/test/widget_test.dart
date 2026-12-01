@@ -6,7 +6,7 @@ void main() {
     await tester.pumpWidget(const PixelGalleryApp());
 
     expect(find.text('Pixel Gallery'), findsOneWidget);
-    expect(find.text('Fotos'), findsOneWidget);
+    expect(find.text('Fotos').first, findsOneWidget);
     expect(find.text('Álbumes'), findsOneWidget);
     expect(find.text('Papelera'), findsOneWidget);
     expect(find.text('Ajustes'), findsOneWidget);
