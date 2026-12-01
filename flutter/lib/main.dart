@@ -165,9 +165,7 @@ class _GalleryShellState extends State<GalleryShell> {
       _blur = (p.getDouble('gallery_blur') ?? 7).clamp(0, 100).toDouble();
       _haptics = (p.getInt('gallery_haptics') ?? 2).clamp(0, 3).toInt();
       _navAccent = (p.getInt('gallery_nav_accent') ?? 0).clamp(0, 2).toInt();
-      _displayScale = (p.getDouble('gallery_display_scale') ?? 1).clamp(0.85, 1.2).toDouble();
       _navHeight = (p.getDouble('gallery_nav_height') ?? 68).clamp(60, 84).toDouble();
-      _animations = p.getBool('gallery_animations') ?? true;
     });
   }
 
