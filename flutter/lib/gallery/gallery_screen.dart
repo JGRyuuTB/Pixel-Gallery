@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-import 'local_video_player.dart';
+import '../player/local_video_player.dart';
 
 enum GalleryFilter { all, photos, videos }
 
@@ -208,7 +208,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 icon: const Icon(Icons.lock_open_rounded),
                 label: const Text('Conceder acceso'),
               ),
-              TextButton(
+              const TextButton(
                 onPressed: PhotoManager.openSetting,
                 child: const Text('Abrir ajustes de permisos'),
               ),
