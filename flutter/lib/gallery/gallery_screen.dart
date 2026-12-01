@@ -297,7 +297,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
     final groups = <String, List<AssetEntity>>{};
     for (final asset in visible) {
-      final label = _dateLabel(asset.createDateTime);
+      final label = _dateLabel(asset.modifiedDateTime);
       groups.putIfAbsent(label, () => <AssetEntity>[]).add(asset);
     }
     return RefreshIndicator(
