@@ -14,9 +14,12 @@ class _AlbumsScreenState extends State<AlbumsScreen> {
   List<AssetPathEntity> albums = [];
   bool loading = true;
   String query = '';
+  int columns = 2;
   @override void initState() { super.initState(); load(); }
   Future<void> load() async {
     setState(() => loading = true);
+    final preferences = await SharedPreferences.getInstance();
+    if (mounted) setState(() => columns = (preferences.getInt('gallery_album_columns') ?? 2).clamp(2, 5).toInt());
     final permission = await PhotoManager.requestPermissionExtend();
     if (!permission.isAuth) { if (mounted) setState(() => loading = false); return; }
     try {
@@ -33,7 +36,7 @@ class _AlbumsScreenState extends State<AlbumsScreen> {
         shown.isEmpty ? const Center(child: Text('No hay álbumes para mostrar')) :
         RefreshIndicator(onRefresh: load, child: GridView.builder(
           padding: const EdgeInsets.fromLTRB(12,0,12,110),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2,crossAxisSpacing: 12,mainAxisSpacing: 12,childAspectRatio: .94),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns,crossAxisSpacing: 12,mainAxisSpacing: 12,childAspectRatio: .94),
           itemCount: shown.length,
           itemBuilder: (context,i) => _AlbumCard(album: shown[i]),
         ))),
@@ -158,7 +161,7 @@ class GallerySettingsScreen extends StatefulWidget {
 }
 class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
   bool loading=true,pureBlack=false,dynamicColors=true,glass=false,animations=true,floating=true,hideScroll=false;
-  int themeMode=0,columns=3,labels=0,indicator=0,haptics=2,progress=0,panelBorder=0,panelAlign=1,navAccent=1;
+  int themeMode=0,columns=3,albumColumns=2,labels=0,indicator=0,haptics=2,progress=0,panelBorder=0,panelAlign=1,navAccent=1;
   bool floatingPanel=false;
   double panelWidth=100,panelThickness=100,panelSize=100,panelBottom=0,displayScale=1,navHeight=68;
   double blur=0;
@@ -178,6 +181,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       animations=p.getBool('gallery_animations')??true;
       haptics=p.getInt('gallery_haptics')??2;
       columns=p.getInt('gallery_columns')??3;
+      albumColumns=p.getInt('gallery_album_columns')??2;
       labels=p.getInt('gallery_nav_labels')??0;
       indicator=p.getInt('gallery_nav_indicator')??0;
       navAccent=p.getInt('gallery_nav_accent')??1;
@@ -216,9 +220,11 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       ListTile(contentPadding:EdgeInsets.zero,title:const Text('Escala de visualización'),trailing:Text('${(displayScale*100).round()}%')),
       Slider(value:displayScale,min:0.85,max:1.2,divisions:7,onChanged:(v){setState(()=>displayScale=v);save('gallery_display_scale',v);}),
     ])); }
-    if (match('galería columnas cuadrícula')) { sections.add(section('Galería',[
+    if (match('galería álbumes columnas cuadrícula')) { sections.add(section('Galería y álbumes',[
       ListTile(contentPadding:EdgeInsets.zero,title:const Text('Columnas de la cuadrícula'),trailing:Text(columns.toString())),
       Slider(value:columns.toDouble(),min:2,max:5,divisions:3,onChanged:(v){setState(()=>columns=v.round());save('gallery_columns',columns);}),
+      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Columnas de álbumes'),trailing:Text(albumColumns.toString())),
+      Slider(value:albumColumns.toDouble(),min:2,max:5,divisions:3,onChanged:(v){setState(()=>albumColumns=v.round());save('gallery_album_columns',albumColumns);}),
     ])); }
     if (match('navegación barra etiquetas indicadores flotante desplazamiento')) { sections.add(section('Barra de navegación',[
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Barra flotante'),value:floating,onChanged:(v){setState(()=>floating=v);save('gallery_nav_floating',v);}),
