@@ -6,7 +6,7 @@ import android.os.Build
 import android.provider.MediaStore
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodCall
+import com.GalleryYou.Pixel.core.Native
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
@@ -14,6 +14,30 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.galleryyou.pixel_gallery/rust")
+            .setMethodCallHandler { call, result ->
+                if (!Native.available) {
+                    result.error("RUST_UNAVAILABLE", "El núcleo Rust no está cargado en esta ABI.", null)
+                    return@setMethodCallHandler
+                }
+                try {
+                    when (call.method) {
+                        "version" -> result.success(Native.version())
+                        "formatDuration" -> result.success(Native.formatDuration(call.argument<Number>("ms")!!.toLong()))
+                        "formatSize" -> result.success(Native.formatSize(call.argument<Number>("bytes")!!.toLong()))
+                        "thumbSize" -> result.success(Native.thumbSize(call.argument<Number>("columns")!!.toInt()))
+                        "dayKey" -> result.success(Native.dayKey(call.argument<Number>("millis")!!.toLong(), call.argument<Number>("offsetMs")!!.toInt()))
+                        "sortByDateDesc" -> result.success(Native.sortByDateDesc(call.argument<List<Number>>("dates")!!.map { it.toLong() }.toLongArray()).toList())
+                        "groupByDay" -> result.success(Native.groupByDay(call.argument<List<Number>>("dates")!!.map { it.toLong() }.toLongArray(), call.argument<List<Number>>("offsets")!!.map { it.toInt() }.toIntArray()).toList())
+                        "albumsLayout" -> result.success(Native.albumsLayout(call.argument<List<Number>>("buckets")!!.map { it.toLong() }.toLongArray(), call.argument<List<Number>>("dates")!!.map { it.toLong() }.toLongArray()).toList())
+                        else -> result.notImplemented()
+                    }
+                } catch (error: Exception) {
+                    result.error("RUST_CALL_FAILED", error.message ?: "Falló la llamada a Rust", null)
+                }
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
