@@ -160,7 +160,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
   bool loading=true,pureBlack=false,dynamicColors=true,glass=false,animations=true,floating=true,hideScroll=false;
   int themeMode=0,columns=3,labels=0,indicator=0,haptics=2,progress=0,panelBorder=0,panelAlign=1,navAccent=1;
   bool floatingPanel=false;
-  double panelWidth=100,panelThickness=100,panelSize=100,panelBottom=0;
+  double panelWidth=100,panelThickness=100,panelSize=100,panelBottom=0,displayScale=1,navHeight=68;
   double blur=0;
   String query='';
   PlayerEngine engine = PlayerEngine.media3;
@@ -181,6 +181,8 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       labels=p.getInt('gallery_nav_labels')??0;
       indicator=p.getInt('gallery_nav_indicator')??0;
       navAccent=p.getInt('gallery_nav_accent')??1;
+      displayScale=p.getDouble('gallery_display_scale')??1;
+      navHeight=p.getDouble('gallery_nav_height')??68;
       floating=p.getBool('gallery_nav_floating')??true;
       hideScroll=p.getBool('gallery_nav_hide_scroll')??false;
       progress=p.getInt('gallery_progress_style')??0;
@@ -211,6 +213,8 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Sistema')),ButtonSegment(value:1,label:Text('Claro')),ButtonSegment(value:2,label:Text('Oscuro'))],selected:{themeMode},onSelectionChanged:(v){setState(()=>themeMode=v.first);save('gallery_theme_mode',themeMode);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Negro puro AMOLED'),value:pureBlack,onChanged:(v){setState(()=>pureBlack=v);save('gallery_pure_black',v);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Colores dinámicos Material You'),value:dynamicColors,onChanged:(v){setState(()=>dynamicColors=v);save('gallery_dynamic_colors',v);}),
+      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Escala de visualización'),trailing:Text('${(displayScale*100).round()}%')),
+      Slider(value:displayScale,min:0.85,max:1.2,divisions:7,onChanged:(v){setState(()=>displayScale=v);save('gallery_display_scale',v);}),
     ])); }
     if (match('galería columnas cuadrícula')) { sections.add(section('Galería',[
       ListTile(contentPadding:EdgeInsets.zero,title:const Text('Columnas de la cuadrícula'),trailing:Text(columns.toString())),
@@ -219,6 +223,8 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
     if (match('navegación barra etiquetas indicadores flotante desplazamiento')) { sections.add(section('Barra de navegación',[
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Barra flotante'),value:floating,onChanged:(v){setState(()=>floating=v);save('gallery_nav_floating',v);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Ocultar al desplazarse'),value:hideScroll,onChanged:(v){setState(()=>hideScroll=v);save('gallery_nav_hide_scroll',v);}),
+      ListTile(contentPadding:EdgeInsets.zero,title:const Text('Altura de la barra'),trailing:Text('${navHeight.round()} dp')),
+      Slider(value:navHeight,min:60,max:84,divisions:6,onChanged:(v){setState(()=>navHeight=v);save('gallery_nav_height',v);}),
       const Text('Etiquetas'),
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Siempre')),ButtonSegment(value:1,label:Text('Activa')),ButtonSegment(value:2,label:Text('Iconos'))],selected:{labels},onSelectionChanged:(v){setState(()=>labels=v.first);save('gallery_nav_labels',labels);}),
       const SizedBox(height:8),const Text('Indicador'),
