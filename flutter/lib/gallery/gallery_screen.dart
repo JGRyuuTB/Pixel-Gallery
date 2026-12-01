@@ -8,7 +8,7 @@ import '../player/local_video_player.dart';
 enum GalleryFilter { all, photos, videos }
 
 class _GalleryOrdering {
-  static const FilterOptionGroup newestFirst = FilterOptionGroup(
+  static final FilterOptionGroup newestFirst = FilterOptionGroup(
     orders: [
       // Newly downloaded files can carry old capture metadata. Prefer the
       // filesystem/media-store modification date, then capture date.
