@@ -277,7 +277,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
     if (match('idioma actualizaciones acerca versión aplicación')) { sections.add(section('Aplicación',[
       const ListTile(leading:Icon(Icons.language),title:Text('Idioma'),subtitle:Text('Usar el idioma del dispositivo')),
       const ListTile(leading:Icon(Icons.system_update),title:Text('Actualizaciones'),subtitle:Text('La comprobación automática requiere el servicio de actualización nativo')),
-      ListTile(leading:const Icon(Icons.info_outline),title:const Text('Acerca de Pixel Gallery'),subtitle:FutureBuilder<String>(future:RustMediaBridge.version(),builder:(context,snapshot)=>Text(snapshot.hasData?'Galería local · Rust '+snapshot.data!:'Galería local · Flutter + Rust'))),
+      ListTile(leading:const Icon(Icons.info_outline),title:const Text('Acerca de Pixel Gallery'),subtitle:FutureBuilder<String>(future:RustMediaBridge.version(),builder:(context,snapshot)=>Text(snapshot.hasData ? 'Galería local · Rust ${snapshot.data!}' : 'Galería local · Flutter + Rust'))),
     ])); }
     return ListView(padding:const EdgeInsets.fromLTRB(16,8,16,120),children:[
       SearchBar(hintText:'Buscar ajustes',leading:const Icon(Icons.search),onChanged:(v)=>setState(()=>query=v)),
