@@ -158,7 +158,7 @@ class GallerySettingsScreen extends StatefulWidget {
 }
 class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
   bool loading=true,pureBlack=false,dynamicColors=true,glass=false,animations=true,floating=true,hideScroll=false;
-  int themeMode=0,columns=3,labels=1,indicator=0,haptics=2,progress=0,panelBorder=0,panelAlign=1;
+  int themeMode=0,columns=3,labels=0,indicator=0,haptics=2,progress=0,panelBorder=0,panelAlign=1;
   bool floatingPanel=false;
   double panelWidth=100,panelThickness=100,panelSize=100,panelBottom=0;
   double blur=0;
@@ -178,7 +178,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       animations=p.getBool('gallery_animations')??true;
       haptics=p.getInt('gallery_haptics')??2;
       columns=p.getInt('gallery_columns')??3;
-      labels=p.getInt('gallery_nav_labels')??1;
+      labels=p.getInt('gallery_nav_labels')??0;
       indicator=p.getInt('gallery_nav_indicator')??0;
       floating=p.getBool('gallery_nav_floating')??true;
       hideScroll=p.getBool('gallery_nav_hide_scroll')??false;
