@@ -1,3 +1,4 @@
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'gallery/gallery_screen.dart';
@@ -13,25 +14,34 @@ class PixelGalleryApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Pixel Gallery',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF6750A4),
-          brightness: Brightness.light,
-        ),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFD0BCFF),
-          brightness: Brightness.dark,
-        ),
-      ),
-      themeMode: ThemeMode.system,
-      home: const GalleryShell(),
+    return DynamicColorBuilder(
+      builder: (lightDynamic, darkDynamic) {
+        final lightScheme = lightDynamic ??
+            ColorScheme.fromSeed(
+              seedColor: const Color(0xFF6750A4),
+              brightness: Brightness.light,
+            );
+        final darkScheme = darkDynamic ??
+            ColorScheme.fromSeed(
+              seedColor: const Color(0xFFD0BCFF),
+              brightness: Brightness.dark,
+            );
+
+        return MaterialApp(
+          title: 'Pixel Gallery',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            useMaterial3: true,
+            colorScheme: lightScheme,
+          ),
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            colorScheme: darkScheme,
+          ),
+          themeMode: ThemeMode.system,
+          home: const GalleryShell(),
+        );
+      },
     );
   }
 }
@@ -88,9 +98,11 @@ class _GalleryShellState extends State<GalleryShell> {
             : _selectedIndex == 3
                 ? const PlayerSettingsScreen(key: ValueKey('settings'))
                 : Center(
-                key: ValueKey(_selectedIndex),
-                child: Text('${titles[_selectedIndex]}: módulo pendiente de migración'),
-              ),
+                    key: ValueKey(_selectedIndex),
+                    child: Text(
+                      '${titles[_selectedIndex]}: módulo pendiente de migración',
+                    ),
+                  ),
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(14, 0, 14, 10),
@@ -107,7 +119,8 @@ class _GalleryShellState extends State<GalleryShell> {
             labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
             selectedIndex: _selectedIndex,
             destinations: _destinations,
-            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+            onDestinationSelected: (index) =>
+                setState(() => _selectedIndex = index),
           ),
         ),
       ),
