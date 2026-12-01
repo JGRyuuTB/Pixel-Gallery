@@ -242,7 +242,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
   @override Widget build(BuildContext context){
     if(loading)return const Center(child:CircularProgressIndicator());
     final sections=<Widget>[];
-    if (match('tema apariencia claro oscuro amoled colores')) { sections.add(section('Apariencia',[
+    if (match('tema apariencia claro oscuro amoled colores escala tamaño')) { sections.add(section('Apariencia',[
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Sistema')),ButtonSegment(value:1,label:Text('Claro')),ButtonSegment(value:2,label:Text('Oscuro'))],selected:{themeMode},onSelectionChanged:(v){setState(()=>themeMode=v.first);save('gallery_theme_mode',themeMode);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Negro puro AMOLED'),value:pureBlack,onChanged:(v){setState(()=>pureBlack=v);save('gallery_pure_black',v);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Colores dinámicos Material You'),value:dynamicColors,onChanged:(v){setState(()=>dynamicColors=v);save('gallery_dynamic_colors',v);}),
@@ -255,7 +255,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       ListTile(contentPadding:EdgeInsets.zero,title:const Text('Columnas de álbumes'),trailing:Text(albumColumns.toString())),
       Slider(value:albumColumns.toDouble(),min:2,max:5,divisions:3,onChanged:(v){setState(()=>albumColumns=v.round());save('gallery_album_columns',albumColumns);}),
     ])); }
-    if (match('navegación barra etiquetas indicadores flotante desplazamiento')) { sections.add(section('Barra de navegación',[
+    if (match('navegación barra etiquetas indicadores flotante desplazamiento altura acento color')) { sections.add(section('Barra de navegación',[
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Barra flotante'),value:floating,onChanged:(v){setState(()=>floating=v);save('gallery_nav_floating',v);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Ocultar al desplazarse'),value:hideScroll,onChanged:(v){setState(()=>hideScroll=v);save('gallery_nav_hide_scroll',v);}),
       ListTile(contentPadding:EdgeInsets.zero,title:const Text('Altura de la barra'),trailing:Text('${navHeight.round()} dp')),
