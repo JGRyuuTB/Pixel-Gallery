@@ -92,7 +92,7 @@ class _GalleryShellState extends State<GalleryShell> {
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(14, 0, 14, 10),
         child: Material(
-          color: colors.surfaceContainer.withOpacity(0.96),
+          color: colors.surfaceContainer.withValues(alpha: 0.96),
           elevation: 4,
           borderRadius: BorderRadius.circular(28),
           clipBehavior: Clip.antiAlias,
