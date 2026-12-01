@@ -51,30 +51,32 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
               ),
         ),
         const SizedBox(height: 16),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: RadioListTile<PlayerEngine>(
-            value: PlayerEngine.media3,
-            groupValue: _engine,
-            onChanged: (value) {
-              if (value != null) _select(value);
-            },
+        RadioGroup<PlayerEngine>(
+          groupValue: _engine,
+          onChanged: (value) {
+            if (value != null) _select(value);
+          },
+          child: Column(
+            children: [
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: RadioListTile<PlayerEngine>(
+                  value: PlayerEngine.media3,
             title: const Text('Media3'),
             subtitle: const Text('Motor predeterminado de Android. Recomendado.'),
-            secondary: const Icon(Icons.smartphone_rounded),
-          ),
-        ),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: RadioListTile<PlayerEngine>(
-            value: PlayerEngine.mpv,
-            groupValue: _engine,
-            onChanged: (value) {
-              if (value != null) _select(value);
-            },
+                  secondary: const Icon(Icons.smartphone_rounded),
+                ),
+              ),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: RadioListTile<PlayerEngine>(
+                  value: PlayerEngine.mpv,
             title: const Text('MPV'),
             subtitle: const Text('Motor alternativo con amplia compatibilidad multimedia.'),
-            secondary: const Icon(Icons.play_circle_outline_rounded),
+                  secondary: const Icon(Icons.play_circle_outline_rounded),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
