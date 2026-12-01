@@ -76,7 +76,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
   Future<void> load() async {
     final count=await widget.album.assetCountAsync;
     final result=await widget.album.getAssetListRange(start:0,end:count);
-    if(mounted)setState(()=>{assets=result,loading=false});
+    if(mounted)setState(() { assets = result; loading = false; });
   }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text(widget.album.name)),
@@ -111,12 +111,12 @@ class _TrashScreenState extends State<TrashScreen> {
   String? error;
   @override void initState(){super.initState();load();}
   Future<void> load() async {
-    setState(()=>{loading=true,error=null});
+    setState(() { loading = true; error = null; });
     try {
       final result=await channel.invokeListMethod<Object?>('listTrash')??[];
-      if(mounted)setState(()=>{items=result.cast<Map<Object?,Object?>>(),loading=false});
-    } on PlatformException catch(e){if(mounted)setState(()=>{error=e.message??'Papelera no disponible',loading=false});}
-    catch(e){if(mounted)setState(()=>{error=e.toString(),loading=false});}
+      if(mounted)setState(() { items = result.cast<Map<Object?,Object?>>(); loading = false; });
+    } on PlatformException catch(e){if(mounted)setState(() { error = e.message ?? 'Papelera no disponible'; loading = false; });}
+    catch(e){if(mounted)setState(() { error = e.toString(); loading = false; });}
   }
   Future<void> operation(String method,Map<Object?,Object?> item) async {
     try { await channel.invokeMethod<void>(method,{'uri':item['uri']}); await load(); }
