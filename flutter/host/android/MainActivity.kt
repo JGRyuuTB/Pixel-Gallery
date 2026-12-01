@@ -1,16 +1,19 @@
 package com.GalleryYou.pixel_gallery
 
-import android.content.ContentUris
-import android.content.ContentValues
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import com.GalleryYou.Pixel.core.Native
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import com.GalleryYou.Pixel.core.Native
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val channelName = "com.galleryyou.pixel_gallery/media_trash"
+    private val mediaRequestCode = 7314
+    private var pendingMediaResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -47,14 +50,19 @@ class MainActivity : FlutterActivity() {
                 try {
                     when (call.method) {
                         "listTrash" -> result.success(readTrash())
-                        "restore" -> result.success(updateTrash(call.argument<String>("uri"), false))
-                        "deleteForever" -> result.success(deleteTrash(call.argument<String>("uri")))
-                        "emptyTrash" -> {
-                            readTrash().forEach { row ->
-                                deleteTrash(row["uri"] as String)
-                            }
-                            result.success(null)
-                        }
+                        "restore" -> requestTrashChange(
+                            listOf(Uri.parse(call.argument<String>("uri") ?: throw IllegalArgumentException("URI ausente"))),
+                            false,
+                            result
+                        )
+                        "deleteForever" -> requestPermanentDelete(
+                            listOf(Uri.parse(call.argument<String>("uri") ?: throw IllegalArgumentException("URI ausente"))),
+                            result
+                        )
+                        "emptyTrash" -> requestPermanentDelete(
+                            readTrash().map { Uri.parse(it["uri"] as String) },
+                            result
+                        )
                         else -> result.notImplemented()
                     }
                 } catch (security: SecurityException) {
@@ -66,7 +74,6 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun readTrash(): List<Map<String, Any>> {
-        val resolver = contentResolver
         val output = mutableListOf<Map<String, Any>>()
         val collections = listOf(
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI to false,
@@ -79,7 +86,7 @@ class MainActivity : FlutterActivity() {
             MediaStore.MediaColumns.DATE_EXPIRES
         )
         for ((collection, isVideo) in collections) {
-            resolver.query(
+            contentResolver.query(
                 collection,
                 projection,
                 "${MediaStore.MediaColumns.IS_TRASHED}=1",
@@ -92,36 +99,62 @@ class MainActivity : FlutterActivity() {
                 val expiresColumn = cursor.getColumnIndex(MediaStore.MediaColumns.DATE_EXPIRES)
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idColumn)
-                    val uri = ContentUris.withAppendedId(collection, id)
+                    val uri = android.content.ContentUris.withAppendedId(collection, id)
                     val modified = cursor.getLong(dateColumn) * 1000L
                     val expires = if (expiresColumn >= 0 && !cursor.isNull(expiresColumn))
                         cursor.getLong(expiresColumn) * 1000L else modified + 30L * 86400000L
-                    output.add(
-                        mapOf(
-                            "id" to id.toString(),
-                            "uri" to uri.toString(),
-                            "name" to (cursor.getString(nameColumn) ?: "Archivo"),
-                            "dateMillis" to modified,
-                            "expiresMillis" to expires,
-                            "isVideo" to isVideo
-                        )
-                    )
+                    output.add(mapOf(
+                        "id" to id.toString(),
+                        "uri" to uri.toString(),
+                        "name" to (cursor.getString(nameColumn) ?: "Archivo"),
+                        "dateMillis" to modified,
+                        "expiresMillis" to expires,
+                        "isVideo" to isVideo
+                    ))
                 }
             }
         }
         return output.sortedByDescending { it["dateMillis"] as Long }
     }
 
-    private fun updateTrash(rawUri: String?, trashed: Boolean): Boolean {
-        val uri = android.net.Uri.parse(rawUri ?: throw IllegalArgumentException("URI ausente"))
-        val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.IS_TRASHED, if (trashed) 1 else 0)
+    private fun requestTrashChange(uris: List<Uri>, trashed: Boolean, result: MethodChannel.Result) {
+        if (uris.isEmpty()) {
+            result.success(true)
+            return
         }
-        return contentResolver.update(uri, values, null, null) > 0
+        val request = MediaStore.createTrashRequest(contentResolver, uris, trashed)
+        launchMediaRequest(request.intentSender, result)
     }
 
-    private fun deleteTrash(rawUri: String?): Boolean {
-        val uri = android.net.Uri.parse(rawUri ?: throw IllegalArgumentException("URI ausente"))
-        return contentResolver.delete(uri, null, null) > 0
+    private fun requestPermanentDelete(uris: List<Uri>, result: MethodChannel.Result) {
+        if (uris.isEmpty()) {
+            result.success(true)
+            return
+        }
+        val request = MediaStore.createDeleteRequest(contentResolver, uris)
+        launchMediaRequest(request.intentSender, result)
+    }
+
+    private fun launchMediaRequest(sender: android.content.IntentSender, result: MethodChannel.Result) {
+        if (pendingMediaResult != null) {
+            result.error("REQUEST_IN_PROGRESS", "Ya hay una operación de archivos pendiente.", null)
+            return
+        }
+        pendingMediaResult = result
+        try {
+            startIntentSenderForResult(sender, mediaRequestCode, null, 0, 0, 0)
+        } catch (error: Exception) {
+            pendingMediaResult = null
+            result.error("MEDIA_REQUEST", error.message ?: "No se pudo solicitar autorización a Android.", null)
+        }
+    }
+
+    @Deprecated("Retained for MediaStore user-consent result")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == mediaRequestCode) {
+            pendingMediaResult?.success(resultCode == Activity.RESULT_OK)
+            pendingMediaResult = null
+        }
     }
 }
