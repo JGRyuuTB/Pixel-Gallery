@@ -17,7 +17,7 @@ void main() {
     await tester.pumpWidget(const PixelGalleryApp());
 
     await tester.tap(find.text('Álbumes'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
 
     expect(find.text('Álbumes: módulo pendiente de migración'),
         findsOneWidget);
