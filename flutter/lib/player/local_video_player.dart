@@ -403,7 +403,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                                   ],
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                                    child: Text('${_speed}×', style: theme.textTheme.labelLarge),
+                                    child: Text('$_speed×', style: theme.textTheme.labelLarge),
                                   ),
                                 ),
                                 const Spacer(),
