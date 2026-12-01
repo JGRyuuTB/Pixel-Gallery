@@ -400,7 +400,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
 
   Future<void> _showMediaInfo(BuildContext context) async {
     final info = await _controller.getMediaInfo();
-    if (!mounted) return;
+    if (!context.mounted) return;
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
