@@ -99,6 +99,8 @@ class _GalleryShellState extends State<GalleryShell> {
   int _labels = 0;
   int _indicator = 0;
   bool _loadingPreferences = true;
+  bool _hideOnScroll = false;
+  bool _navVisible = true;
 
   static const _destinations = <NavigationDestination>[
     NavigationDestination(
@@ -136,6 +138,7 @@ class _GalleryShellState extends State<GalleryShell> {
       _floating = p.getBool('gallery_nav_floating') ?? true;
       _labels = p.getInt('gallery_nav_labels') ?? 0;
       _indicator = p.getInt('gallery_nav_indicator') ?? 0;
+      _hideOnScroll = p.getBool('gallery_nav_hide_scroll') ?? false;
       _loadingPreferences = false;
     });
   }
@@ -169,7 +172,15 @@ class _GalleryShellState extends State<GalleryShell> {
         title: Text(titles[_selectedIndex]),
         scrolledUnderElevation: 0,
       ),
-      body: AnimatedSwitcher(
+      body: NotificationListener<UserScrollNotification>(
+        onNotification: (notification) {
+          if (_hideOnScroll && notification.direction != ScrollDirection.idle) {
+            final visible = notification.direction == ScrollDirection.forward;
+            if (_navVisible != visible) setState(() => _navVisible = visible);
+          }
+          return false;
+        },
+        child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 260),
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeInCubic,
@@ -186,16 +197,25 @@ class _GalleryShellState extends State<GalleryShell> {
             ),
         },
       ),
+      ),
       bottomNavigationBar: _loadingPreferences
           ? const SizedBox(height: 8)
-          : SafeArea(
-              minimum: EdgeInsets.fromLTRB(_floating ? 14 : 0, 0, _floating ? 14 : 0, _floating ? 10 : 0),
-              child: Material(
-                color: colors.surfaceContainer.withValues(alpha: 0.96),
-                elevation: _floating ? 4 : 0,
-                borderRadius: BorderRadius.circular(_floating ? 28 : 0),
-                clipBehavior: Clip.antiAlias,
-                child: navigation,
+          : AnimatedSlide(
+              offset: _navVisible ? Offset.zero : const Offset(0, 1),
+              duration: const Duration(milliseconds: 220),
+              child: AnimatedOpacity(
+                opacity: _navVisible ? 1 : 0,
+                duration: const Duration(milliseconds: 180),
+                child: SafeArea(
+                  minimum: EdgeInsets.fromLTRB(_floating ? 14 : 0, 0, _floating ? 14 : 0, _floating ? 10 : 0),
+                  child: Material(
+                    color: colors.surfaceContainer.withValues(alpha: 0.96),
+                    elevation: _floating ? 4 : 0,
+                    borderRadius: BorderRadius.circular(_floating ? 28 : 0),
+                    clipBehavior: Clip.antiAlias,
+                    child: navigation,
+                  ),
+                ),
               ),
             ),
     );
