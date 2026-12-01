@@ -34,6 +34,19 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
   double _speed = 1;
   double? _dragPosition;
   int _progressStyle = 0;
+  bool _floatingPanel = false;
+  int _panelBorder = 0;
+  int _panelAlign = 1;
+  double _panelWidth = 100;
+  double _panelThickness = 100;
+  double _panelSize = 100;
+  double _panelBottom = 0;
+
+  Alignment get _panelAlignment => switch (_panelAlign) {
+    0 => Alignment.bottomLeft,
+    2 => Alignment.bottomRight,
+    _ => Alignment.bottomCenter,
+  };
   String? _error;
   Timer? _hideControlsTimer;
 
@@ -47,6 +60,13 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
     try {
       final preferences = await SharedPreferences.getInstance();
       _progressStyle = (preferences.getInt('gallery_progress_style') ?? 0).clamp(0, 6);
+      _floatingPanel = preferences.getBool('gallery_player_floating') ?? false;
+      _panelBorder = (preferences.getInt('gallery_player_border') ?? 0).clamp(0, 2);
+      _panelWidth = (preferences.getDouble('gallery_player_width') ?? 100).clamp(75, 100);
+      _panelThickness = (preferences.getDouble('gallery_player_thickness') ?? 100).clamp(85, 150);
+      _panelSize = (preferences.getDouble('gallery_player_size') ?? 100).clamp(80, 130);
+      _panelBottom = (preferences.getDouble('gallery_player_bottom') ?? 0).clamp(0, 60);
+      _panelAlign = (preferences.getInt('gallery_player_align') ?? 1).clamp(0, 2);
       final file = await widget.asset.file;
       if (file == null) {
         throw StateError('El archivo multimedia ya no está disponible.');
@@ -356,18 +376,27 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                 opacity: _controlsVisible ? 1 : 0,
                 duration: const Duration(milliseconds: 180),
                 child: Align(
-                  alignment: Alignment.bottomCenter,
+                  alignment: _panelAlignment,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-                    child: Column(
+                    padding: EdgeInsets.fromLTRB(14, 0, 14, 12 + _panelBottom),
+                    child: SizedBox(
+                      width: _floatingPanel ? MediaQuery.sizeOf(context).width * _panelWidth / 100 : double.infinity,
+                      child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Material(
                           color: colors.surfaceContainer.withValues(alpha: 0.84),
                           borderRadius: BorderRadius.circular(18),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            side: _panelBorder == 0 ? BorderSide.none : BorderSide(
+                              color: _panelBorder == 2 ? colors.tertiary : colors.outlineVariant,
+                              width: _panelBorder == 2 ? 2 : 1,
+                            ),
+                          ),
                           elevation: 3,
                           child: Padding(
-                            padding: EdgeInsets.fromLTRB(14, _compactControls ? 3 : 7, 14, 2),
+                            padding: EdgeInsets.fromLTRB(14, (_compactControls ? 3 : 7) * _panelThickness / 100, 14, 2),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -433,9 +462,16 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                         Material(
                           color: colors.surfaceContainer.withValues(alpha: 0.95),
                           borderRadius: BorderRadius.circular(26),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(26),
+                            side: _panelBorder == 0 ? BorderSide.none : BorderSide(
+                              color: _panelBorder == 2 ? colors.tertiary : colors.outlineVariant,
+                              width: _panelBorder == 2 ? 2 : 1,
+                            ),
+                          ),
                           elevation: 4,
                           child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 8, vertical: _compactControls ? 0 : 3),
+                            padding: EdgeInsets.symmetric(horizontal: 8, vertical: (_compactControls ? 0 : 3) * _panelThickness / 100),
                             child: Row(
                               children: [
                                 PopupMenuButton<double>(
@@ -468,7 +504,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                                   child: IconButton.filledTonal(
                                     tooltip: _isPlaying ? 'Pausar' : 'Reproducir',
                                     onPressed: _togglePlayback,
-                                    iconSize: _compactControls ? 23 : 27,
+                                    iconSize: (_compactControls ? 23 : 27) * _panelSize / 100,
                                     icon: Icon(
                                       _isPlaying
                                           ? Icons.pause_rounded
@@ -498,6 +534,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                           ),
                         ),
                       ],
+                      ),
                     ),
                   ),
                 ),
