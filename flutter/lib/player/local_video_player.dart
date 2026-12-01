@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:photo_manager/photo_manager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart' as media3;
 
 import '../settings/player_engine_settings.dart';
@@ -32,6 +33,7 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
   bool _cinemaMode = false;
   double _speed = 1;
   double? _dragPosition;
+  int _progressStyle = 0;
   String? _error;
   Timer? _hideControlsTimer;
 
@@ -43,6 +45,8 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
 
   Future<void> _openLocalFile() async {
     try {
+      final preferences = await SharedPreferences.getInstance();
+      _progressStyle = (preferences.getInt('gallery_progress_style') ?? 0).clamp(0, 6);
       final file = await widget.asset.file;
       if (file == null) {
         throw StateError('El archivo multimedia ya no está disponible.');
@@ -384,8 +388,26 @@ class _LocalVideoPlayerState extends State<LocalVideoPlayer> {
                                 ),
                                 SliderTheme(
                                   data: SliderTheme.of(context).copyWith(
-                                    trackHeight: 3,
-                                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
+                                    trackHeight: switch (_progressStyle) {
+                                      1 => 5,
+                                      2 => 2,
+                                      3 => 7,
+                                      4 => 4,
+                                      5 => 5,
+                                      6 => 4,
+                                      _ => 3,
+                                    },
+                                    activeTrackColor: _progressStyle == 6
+                                        ? colors.tertiary
+                                        : _progressStyle == 5
+                                            ? colors.primary
+                                            : colors.primary,
+                                    inactiveTrackColor: colors.onSurface.withValues(alpha: _progressStyle == 6 ? 0.18 : 0.24),
+                                    thumbShape: _progressStyle == 4
+                                        ? const RoundSliderThumbShape(enabledThumbRadius: 3)
+                                        : _progressStyle == 2
+                                            ? const RoundSliderThumbShape(enabledThumbRadius: 2)
+                                            : const RoundSliderThumbShape(enabledThumbRadius: 5),
                                     overlayShape: const RoundSliderOverlayShape(overlayRadius: 13),
                                   ),
                                   child: Slider(
