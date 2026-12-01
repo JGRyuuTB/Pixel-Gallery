@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../player/local_video_player.dart';
 
@@ -36,11 +37,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
   bool _hasMore = true;
   int _page = 0;
   String? _error;
+  String _query = '';
+  int _columns = 3;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    _loadDisplayPreferences();
     _requestAccessAndLoad();
   }
 
@@ -50,6 +54,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
       ..removeListener(_onScroll)
       ..dispose();
     super.dispose();
+  }
+
+  Future<void> _loadDisplayPreferences() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (mounted) setState(() => _columns = (preferences.getInt('gallery_columns') ?? 3).clamp(2, 5));
   }
 
   RequestType get _requestType => switch (_filter) {
@@ -179,131 +188,153 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
   }
 
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Buenos días';
+    if (hour < 19) return 'Buenas tardes';
+    return 'Buenas noches';
+  }
+
+  String _dateLabel(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(date.year, date.month, date.day);
+    if (day == today) return 'Hoy';
+    if (day == today.subtract(const Duration(days: 1))) return 'Ayer';
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+          child: Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_greeting(), style: Theme.of(context).textTheme.titleLarge),
+              Text('${_assets.length} elementos', style: Theme.of(context).textTheme.bodySmall),
+            ])),
+            IconButton(onPressed: _loadFirstPage, tooltip: 'Actualizar', icon: const Icon(Icons.refresh_rounded)),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: SearchBar(
+            hintText: 'Buscar fotos y vídeos',
+            leading: const Icon(Icons.search_rounded),
+            onChanged: (value) => setState(() => _query = value),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: SegmentedButton<GalleryFilter>(
             segments: const [
-              ButtonSegment(
-                value: GalleryFilter.all,
-                label: Text('Todo'),
-                icon: Icon(Icons.grid_view_rounded),
-              ),
-              ButtonSegment(
-                value: GalleryFilter.photos,
-                label: Text('Fotos'),
-                icon: Icon(Icons.photo_outlined),
-              ),
-              ButtonSegment(
-                value: GalleryFilter.videos,
-                label: Text('Vídeos'),
-                icon: Icon(Icons.videocam_outlined),
-              ),
+              ButtonSegment(value: GalleryFilter.all, label: Text('Todo'), icon: Icon(Icons.grid_view_rounded)),
+              ButtonSegment(value: GalleryFilter.photos, label: Text('Fotos'), icon: Icon(Icons.photo_outlined)),
+              ButtonSegment(value: GalleryFilter.videos, label: Text('Vídeos'), icon: Icon(Icons.videocam_outlined)),
             ],
             selected: {_filter},
             onSelectionChanged: (selection) => _changeFilter(selection.first),
           ),
         ),
-        Expanded(child: _buildContent(colors)),
+        Expanded(child: _buildContent(Theme.of(context).colorScheme)),
       ],
     );
   }
 
   Widget _buildContent(ColorScheme colors) {
-    if (_loading && _assets.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    final visible = _assets.where((asset) =>
+      (asset.title ?? '').toLowerCase().contains(_query.toLowerCase())).toList();
+    if (_loading && _assets.isEmpty) return const Center(child: CircularProgressIndicator());
     if (!_permissionGranted) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.photo_library_outlined, size: 56),
-              const SizedBox(height: 16),
-              Text(
-                'Permiso de fotos y vídeos',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Pixel Gallery necesita acceso a tu biblioteca para mostrar '
-                'todas las imágenes y vídeos del dispositivo. No se '
-                'seleccionan archivos manualmente.',
-              ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: _requestAccessAndLoad,
-                icon: const Icon(Icons.lock_open_rounded),
-                label: const Text('Conceder acceso'),
-              ),
-              const TextButton(
-                onPressed: PhotoManager.openSetting,
-                child: Text('Abrir ajustes de permisos'),
-              ),
-            ],
-          ),
-        ),
-      );
+      return Center(child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.photo_library_outlined, size: 56),
+          const SizedBox(height: 16),
+          Text('Permiso de fotos y vídeos', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          const Text('Pixel Gallery necesita acceso a tu biblioteca para mostrar todas las imágenes y vídeos del dispositivo. No se seleccionan archivos manualmente.'),
+          const SizedBox(height: 20),
+          FilledButton.icon(onPressed: _requestAccessAndLoad, icon: const Icon(Icons.lock_open_rounded), label: const Text('Conceder acceso')),
+          const TextButton(onPressed: PhotoManager.openSetting, child: Text('Abrir ajustes de permisos')),
+        ]),
+      ));
     }
     if (_error != null && _assets.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _loadFirstPage,
-              child: const Text('Reintentar'),
-            ),
-          ],
-        ),
-      );
+      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(_error!, textAlign: TextAlign.center),
+        const SizedBox(height: 12),
+        FilledButton(onPressed: _loadFirstPage, child: const Text('Reintentar')),
+      ]));
     }
-    if (_assets.isEmpty) {
+    if (visible.isEmpty) {
       return RefreshIndicator(
         onRefresh: _loadFirstPage,
-        child: ListView(
-          children: const [
-            SizedBox(height: 120),
-            Icon(Icons.photo_library_outlined, size: 56),
-            SizedBox(height: 16),
-            Center(child: Text('No se encontraron fotos ni vídeos')),
-          ],
-        ),
+        child: ListView(children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.photo_library_outlined, size: 56),
+          const SizedBox(height: 16),
+          Center(child: Text(_query.isEmpty ? 'No se encontraron fotos ni vídeos' : 'No hay resultados para esta búsqueda')),
+        ]),
       );
+    }
+
+    final groups = <String, List<AssetEntity>>{};
+    for (final asset in visible) {
+      final label = _dateLabel(asset.createDateTime);
+      groups.putIfAbsent(label, () => <AssetEntity>[]).add(asset);
     }
     return RefreshIndicator(
       onRefresh: _loadFirstPage,
-      child: GridView.builder(
+      child: CustomScrollView(
         controller: _scrollController,
-        padding: const EdgeInsets.fromLTRB(2, 0, 2, 104),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          crossAxisSpacing: 2,
-          mainAxisSpacing: 2,
-        ),
-        itemCount: _assets.length + (_loadingMore ? 3 : 0),
-        itemBuilder: (context, index) {
-          if (index >= _assets.length) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final asset = _assets[index];
-          return _GalleryTile(
-            key: ValueKey(asset.id),
-            asset: asset,
-            onTap: () => _openAsset(asset),
-          );
-        },
+        slivers: [
+          for (final entry in groups.entries) ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                child: Text(entry.key, style: Theme.of(context).textTheme.titleSmall),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              sliver: SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: _columns,
+                  crossAxisSpacing: 2,
+                  mainAxisSpacing: 2,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final asset = entry.value[index];
+                    return _GalleryTile(
+                      key: ValueKey(asset.id),
+                      asset: asset,
+                      onTap: () => _openAsset(asset),
+                    );
+                  },
+                  childCount: entry.value.length,
+                ),
+              ),
+            ),
+          ],
+          if (_loadingMore)
+            const SliverToBoxAdapter(
+              child: Padding(padding: EdgeInsets.all(18), child: Center(child: CircularProgressIndicator())),
+            ),
+          const SliverToBoxAdapter(child: SizedBox(height: 100)),
+        ],
       ),
     );
   }
+}
+
+String _formatVideoDuration(Duration duration) {
+  final minutes = duration.inMinutes;
+  final seconds = duration.inSeconds % 60;
+  return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
 }
 
 class _GalleryTile extends StatelessWidget {
@@ -340,13 +371,14 @@ class _GalleryTile extends StatelessWidget {
                   color: Colors.black54,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Padding(
-                  padding: EdgeInsets.all(5),
-                  child: Icon(
-                    Icons.play_arrow_rounded,
-                    color: Colors.white,
-                    size: 20,
-                  ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 17),
+                    const SizedBox(width: 3),
+                    Text(_formatVideoDuration(asset.videoDuration),
+                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                  ]),
                 ),
               ),
             ),
