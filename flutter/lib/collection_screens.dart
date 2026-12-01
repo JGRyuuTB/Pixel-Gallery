@@ -200,7 +200,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
     if (match('galería columnas cuadrícula')) { sections.add(section('Galería',[
       ListTile(contentPadding:EdgeInsets.zero,title:const Text('Columnas de la cuadrícula'),trailing:Text(columns.toString())),
       Slider(value:columns.toDouble(),min:2,max:5,divisions:3,onChanged:(v){setState(()=>columns=v.round());save('gallery_columns',columns);}),
-    ]));
+    ])); }
     if (match('navegación barra etiquetas indicadores flotante desplazamiento')) { sections.add(section('Barra de navegación',[
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Barra flotante'),value:floating,onChanged:(v){setState(()=>floating=v);save('gallery_nav_floating',v);}),
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Ocultar al desplazarse'),value:hideScroll,onChanged:(v){setState(()=>hideScroll=v);save('gallery_nav_hide_scroll',v);}),
@@ -208,10 +208,10 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Siempre')),ButtonSegment(value:1,label:Text('Activa')),ButtonSegment(value:2,label:Text('Iconos'))],selected:{labels},onSelectionChanged:(v){setState(()=>labels=v.first);save('gallery_nav_labels',labels);}),
       const SizedBox(height:8),const Text('Indicador'),
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Píldora')),ButtonSegment(value:1,label:Text('Burbuja')),ButtonSegment(value:2,label:Text('Punto'))],selected:{indicator},onSelectionChanged:(v){setState(()=>indicator=v.first);save('gallery_nav_indicator',indicator);}),
-    ]));
+    ])); }
     if (match('reproductor progreso estilo onda hilo píldora puntos ecualizador neón')) { sections.add(section('Reproductor · estilo de progreso',[
       Wrap(spacing:6,runSpacing:6,children:List.generate(7,(i)=>ChoiceChip(label:Text(['Clásico','Onda','Hilo','Píldora','Puntos','Ecualizador','Neón'][i]),selected:progress==i,onSelected:(_){setState(()=>progress=i);save('gallery_progress_style',i);}))),
-    ]));
+    ])); }
     if (match('efectos desenfoque blur liquid glass animaciones háptica vibración')) { sections.add(section('Efectos y respuesta',[
       ListTile(contentPadding:EdgeInsets.zero,title:const Text('Intensidad del desenfoque'),trailing:Text('${blur.round()}%')),
       Slider(value:blur,min:0,max:100,onChanged:(v){setState(()=>blur=v);save('gallery_blur',v);}),
@@ -219,7 +219,7 @@ class _GallerySettingsScreenState extends State<GallerySettingsScreen>{
       SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Animaciones de interfaz'),value:animations,onChanged:(v){setState(()=>animations=v);save('gallery_animations',v);}),
       const Text('Respuesta háptica'),
       SegmentedButton<int>(segments:const[ButtonSegment(value:0,label:Text('Off')),ButtonSegment(value:1,label:Text('Sutil')),ButtonSegment(value:2,label:Text('Equilibrada')),ButtonSegment(value:3,label:Text('Expresiva'))],selected:{haptics},onSelectionChanged:(v){setState(()=>haptics=v.first);save('gallery_haptics',haptics);}),
-    ]));
+    ])); }
     if (match('idioma actualizaciones acerca versión aplicación')) { sections.add(section('Aplicación',[
       const ListTile(leading:Icon(Icons.language),title:Text('Idioma'),subtitle:Text('Usar el idioma del dispositivo')),
       const ListTile(leading:Icon(Icons.system_update),title:Text('Actualizaciones'),subtitle:Text('La comprobación automática requiere el servicio de actualización nativo')),
