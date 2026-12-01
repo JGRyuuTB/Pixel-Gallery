@@ -96,7 +96,7 @@ class GalleryShell extends StatefulWidget {
 class _GalleryShellState extends State<GalleryShell> {
   int _selectedIndex = 0;
   bool _floating = true;
-  int _labels = 1;
+  int _labels = 0;
   int _indicator = 0;
   bool _loadingPreferences = true;
 
@@ -134,7 +134,7 @@ class _GalleryShellState extends State<GalleryShell> {
     if (!mounted) return;
     setState(() {
       _floating = p.getBool('gallery_nav_floating') ?? true;
-      _labels = p.getInt('gallery_nav_labels') ?? 1;
+      _labels = p.getInt('gallery_nav_labels') ?? 0;
       _indicator = p.getInt('gallery_nav_indicator') ?? 0;
       _loadingPreferences = false;
     });
