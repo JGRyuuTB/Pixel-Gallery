@@ -20,7 +20,13 @@ class _AlbumsScreenState extends State<AlbumsScreen> {
     setState(() => loading = true);
     final preferences = await SharedPreferences.getInstance();
     if (mounted) setState(() => columns = (preferences.getInt('gallery_album_columns') ?? 2).clamp(2, 5).toInt());
-    final permission = await PhotoManager.requestPermissionExtend();
+    PermissionState permission;
+    try {
+      permission = await PhotoManager.requestPermissionExtend();
+    } catch (_) {
+      if (mounted) setState(() => loading = false);
+      return;
+    }
     if (!permission.isAuth) { if (mounted) setState(() => loading = false); return; }
     try {
       final result = await PhotoManager.getAssetPathList(type: RequestType.common, hasAll: false);
