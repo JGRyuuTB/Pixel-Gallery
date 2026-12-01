@@ -4,7 +4,7 @@ import 'package:pixel_gallery/main.dart';
 void main() {
   testWidgets('shows the local media gallery and all navigation destinations', (tester) async {
     await tester.pumpWidget(const PixelGalleryApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Fotos').first, findsOneWidget);
     expect(find.text('Álbumes'), findsOneWidget);
@@ -16,20 +16,20 @@ void main() {
 
   testWidgets('opens the albums destination', (tester) async {
     await tester.pumpWidget(const PixelGalleryApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
 
     await tester.tap(find.text('Álbumes'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Buscar álbumes'), findsOneWidget);
   });
 
   testWidgets('opens the settings destination', (tester) async {
     await tester.pumpWidget(const PixelGalleryApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
 
     await tester.tap(find.text('Ajustes'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Apariencia'), findsOneWidget);
     expect(find.text('Barra de navegación'), findsOneWidget);
