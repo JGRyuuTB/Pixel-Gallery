@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'gallery/gallery_screen.dart';
+import 'settings/player_settings_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,7 +85,9 @@ class _GalleryShellState extends State<GalleryShell> {
         switchOutCurve: Curves.easeInCubic,
         child: _selectedIndex == 0
             ? const GalleryScreen(key: ValueKey('gallery'))
-            : Center(
+            : _selectedIndex == 3
+                ? const PlayerSettingsScreen(key: ValueKey('settings'))
+                : Center(
                 key: ValueKey(_selectedIndex),
                 child: Text('${titles[_selectedIndex]}: módulo pendiente de migración'),
               ),
