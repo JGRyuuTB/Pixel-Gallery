@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'player/vlc_test_screen.dart';
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const PixelGalleryApp());
@@ -76,6 +78,15 @@ class _GalleryShellState extends State<GalleryShell> {
       appBar: AppBar(
         title: Text(titles[_selectedIndex]),
         actions: [
+          IconButton(
+            tooltip: 'Probar VLC',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const VlcTestScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.play_circle_outline_rounded),
+          ),
           IconButton(
             tooltip: 'Buscar',
             onPressed: () {},
