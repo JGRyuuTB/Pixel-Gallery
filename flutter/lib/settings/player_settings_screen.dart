@@ -62,8 +62,8 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
                 clipBehavior: Clip.antiAlias,
                 child: RadioListTile<PlayerEngine>(
                   value: PlayerEngine.media3,
-            title: const Text('Media3'),
-            subtitle: const Text('Motor predeterminado de Android. Recomendado.'),
+                  title: const Text('Media3'),
+                  subtitle: const Text('Motor predeterminado de Android. Recomendado.'),
                   secondary: const Icon(Icons.smartphone_rounded),
                 ),
               ),
@@ -71,8 +71,8 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
                 clipBehavior: Clip.antiAlias,
                 child: RadioListTile<PlayerEngine>(
                   value: PlayerEngine.mpv,
-            title: const Text('MPV'),
-            subtitle: const Text('Motor alternativo con amplia compatibilidad multimedia.'),
+                  title: const Text('MPV'),
+                  subtitle: const Text('Motor alternativo con amplia compatibilidad multimedia.'),
                   secondary: const Icon(Icons.play_circle_outline_rounded),
                 ),
               ),
