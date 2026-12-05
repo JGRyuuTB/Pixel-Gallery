@@ -172,14 +172,19 @@ internal fun CustomizationSettingsPage(
                         enabled = !settings.nonExpressiveNavigationBar,
                     )
                     SettingsDivider()
-                    SettingsToggleRow(
+                    SettingsChoiceRow(
                         icon = Icons.Rounded.BlurOn,
-                        title = stringResource(R.string.settings_nav_glass),
-                        subtitle = stringResource(R.string.settings_nav_glass_desc),
-                        enabled = settings.navGlass,
-                        onToggle = { settings.updateNavGlass(it) },
-                        available = !settings.nonExpressiveNavigationBar &&
-                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && settings.blur > 0,
+                        title = stringResource(R.string.settings_nav_type),
+                        subtitle = stringResource(R.string.settings_nav_type_desc),
+                        labels = listOf(
+                            stringResource(R.string.nav_type_classic),
+                            stringResource(R.string.nav_type_glass),
+                            stringResource(R.string.nav_type_frost),
+                            stringResource(R.string.nav_type_docked),
+                        ),
+                        selectedIndex = settings.navBarType,
+                        onSelect = { settings.updateNavBarType(it) },
+                        enabled = !settings.nonExpressiveNavigationBar,
                     )
                     SettingsDivider()
                     SettingsChoiceRow(
@@ -427,6 +432,15 @@ internal fun PlayerSettingsPage(
                         ),
                         selectedIndex = settings.playerBorder.coerceIn(0, 2),
                         onSelect = { settings.updatePlayerBorder(it) },
+                    )
+                    SettingsDivider()
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.BlurOn,
+                        title = stringResource(R.string.settings_player_glass),
+                        subtitle = stringResource(R.string.settings_player_glass_desc),
+                        enabled = settings.playerGlass,
+                        onToggle = { settings.updatePlayerGlass(it) },
+                        available = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && settings.blur > 0,
                     )
                 }
             }

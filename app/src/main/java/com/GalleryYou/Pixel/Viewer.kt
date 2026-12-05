@@ -653,6 +653,9 @@ private fun PhotoPage(m: MediaFile, onTap: () -> Unit, onZoomChange: (Boolean) -
 /** Light escribe aquí en su Death Note */
 val LocalAmbientBackdrop = androidx.compose.runtime.compositionLocalOf<BackdropState?> { null }
 
+/** Cristal de las tarjetas del reproductor: lo que hay detrás es el propio vídeo */
+val LocalPlayerBackdrop = androidx.compose.runtime.compositionLocalOf<BackdropState?> { null }
+
 /** Mensaje oculto (base64): SWt1em8hIFRvZGF2aWEgcXVlZGEgdW4gY2FwaXR1bG8gcG9yIGVzY3JpYmly */
 @Composable
 private fun PlayerFrame(
@@ -933,7 +936,11 @@ private fun VideoPlayerContent(
         exo.seekTo(target.coerceIn(0L, max))
     }
 
+    val playerBackdrop = rememberBackdropState(settings)
+    if (!settings.playerGlass) playerBackdrop.level = 0
+
     Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().backdropSource(playerBackdrop)) {
         VideoStage(
             aspect = aspect,
             settings = settings,
@@ -984,6 +991,7 @@ private fun VideoPlayerContent(
                 )
             }
             }
+        }
         }
 
         // Totoro cuida este rincón del bosque
@@ -1071,6 +1079,7 @@ private fun VideoPlayerContent(
             val shownPosition = dragFraction?.let { (it * duration).toLong() } ?: position
             val shift = rememberBorderShift(settings.playerBorder, settings.animations && isPlaying)
             // Killua y Gon, cada uno por su lado: los dos paneles viven en PlayerPanels (el mismo código de la vista previa de Ajustes)
+            CompositionLocalProvider(LocalPlayerBackdrop provides playerBackdrop) {
             PlayerPanels(
                 settings = settings,
                 tuning = settings.playerTuning(),
@@ -1109,6 +1118,7 @@ private fun VideoPlayerContent(
                     style = settings.seekStyle,
                     animations = settings.animations,
                 )
+            }
             }
         }
     }
@@ -1192,38 +1202,52 @@ internal fun PlayerPanels(
             else -> Alignment.BottomCenter
         },
     ) {
-        // XLC: una sola tarjeta Material 3 (sin blur): progreso arriba, controles abajo
-        GlassPanel(
-            settings = settings,
-            shift = shift,
-            content = contentColor,
-            corner = 28.dp * t,
-            roundAll = floating,
-            extendBottom = !floating,
-            modifier = Modifier.fillMaxWidth(if (floating) tuning.width else 1f),
+        // Dos tarjetas separadas (con el cristal desenfocado si está activo): progreso arriba, botones abajo
+        Column(
+            Modifier.fillMaxWidth(if (floating) tuning.width else 1f),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(
-                Modifier
-                    .then(if (!floating && insets) Modifier.navigationBarsPadding() else Modifier)
-                    .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+            GlassPanel(
+                settings = settings,
+                shift = shift,
+                content = contentColor,
+                corner = 22.dp * t,
+                roundAll = true,
+                extendBottom = false,
+                modifier = Modifier.then(if (floating) Modifier else Modifier.padding(horizontal = 12.dp)),
             ) {
                 Row(
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         formatDuration(shownPosition),
-                        color = scheme.primary,
+                        color = LocalContentColor.current,
                         style = MaterialTheme.typography.labelMedium.scaled(s),
                         fontWeight = FontWeight.SemiBold,
                     )
                     seekBar(Modifier.weight(1f).padding(horizontal = 10.dp), 30.dp * t)
                     Text(
                         formatDuration(duration),
-                        color = scheme.onSurfaceVariant,
+                        color = LocalContentColor.current.copy(alpha = 0.75f),
                         style = MaterialTheme.typography.labelMedium.scaled(s),
                     )
                 }
+            }
+            GlassPanel(
+                settings = settings,
+                shift = shift,
+                content = contentColor,
+                corner = 28.dp * t,
+                roundAll = floating,
+                extendBottom = !floating,
+                modifier = Modifier,
+            ) {
+                Column(
+                    Modifier
+                        .then(if (!floating && insets) Modifier.navigationBarsPadding() else Modifier)
+                        .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                ) {
                 BoxWithConstraints(Modifier.fillMaxWidth().height(60.dp * t)) {
                     val narrow = maxWidth < 300.dp
                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
@@ -1318,6 +1342,7 @@ internal fun PlayerPanels(
                         }
                     }
                 }
+                }
             }
         }
     }
@@ -1367,18 +1392,39 @@ private fun GlassPanel(
 ) {
     val scheme = MaterialTheme.colorScheme
     val shape = if (roundAll) RoundedCornerShape(corner) else RoundedCornerShape(topStart = corner, topEnd = corner)
-    // XLC: superficie Material 3 sólida (surfaceContainerHigh), sin blur ni vidrio
-    Surface(
-        shape = shape,
-        color = scheme.surfaceContainerHigh,
-        contentColor = scheme.onSurface,
-        tonalElevation = 2.dp,
-        shadowElevation = if (roundAll) 6.dp else 0.dp,
-        modifier = modifier
-            .fillMaxWidth()
-            .panelBorder(settings.playerBorder, shift, scheme.primary, scheme.tertiary, corner, roundAll),
-    ) {
-        body()
+    val bd = LocalPlayerBackdrop.current
+    if (bd != null && bd.enabled) {
+        // Cristal: desenfoca (y en Android 13+ curva los bordes de) el vídeo que hay detrás
+        val fg = contentOnGlass(bd.glassLuma(0.15f, scheme.surfaceContainerHigh.luminance()))
+        Box(
+            modifier
+                .fillMaxWidth()
+                .glassSurface(
+                    state = bd,
+                    tint = scheme.surfaceContainerHigh.copy(alpha = 0.55f),
+                    fallback = scheme.surfaceContainerHigh,
+                    corner = corner,
+                    extendBottom = extendBottom,
+                    refract = roundAll,
+                )
+                .panelBorder(settings.playerBorder, shift, scheme.primary, scheme.tertiary, corner, roundAll),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides fg) { body() }
+        }
+    } else {
+        // Sin desenfoque: superficie Material 3 sólida
+        Surface(
+            shape = shape,
+            color = scheme.surfaceContainerHigh,
+            contentColor = scheme.onSurface,
+            tonalElevation = 2.dp,
+            shadowElevation = if (roundAll) 6.dp else 0.dp,
+            modifier = modifier
+                .fillMaxWidth()
+                .panelBorder(settings.playerBorder, shift, scheme.primary, scheme.tertiary, corner, roundAll),
+        ) {
+            body()
+        }
     }
 }
 

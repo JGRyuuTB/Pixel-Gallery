@@ -361,6 +361,8 @@ fun Modifier.glassSurface(
     refract: Boolean = false,
     /** Mensaje oculto (rot13): Ry ireqnqreb grfbeb shr ry pbqvtb dhr pbzcvynzbf ra ry pnzvab */
     frost: Float = 0f,
+    /** Escarcha: solo desenfoque, sin curvar los bordes */
+    flat: Boolean = false,
 ): Modifier {
     val blurOn = state != null && state.enabled
     var pos by remember { mutableStateOf(Offset.Zero) }
@@ -374,7 +376,7 @@ fun Modifier.glassSurface(
         .drawBehind {
             val liquid = state?.liquidLook == true
             val style = state?.style
-            val strength = if (liquid || refract || style?.forceRefraction == true) (style?.refraction ?: 1f) else 0f
+            val strength = if (flat) 0f else if (liquid || refract || style?.forceRefraction == true) (style?.refraction ?: 1f) else 0f
             val r = corner.toPx()
             val h = if (extendBottom) size.height + 48.dp.toPx() else size.height
             val path = Path().apply {

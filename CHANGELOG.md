@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 1.22.0
+
+- 🧭 **4 tipos de barra de navegación a elegir** (Ajustes → barra de navegación): **Clásica** (Material 3), **Cristal** (Liquid Glass con refracción), **Escarcha** (cristal esmerilado sin curvar los bordes) y **Anclada** (cristal a todo el ancho pegado abajo). Los tipos de cristal necesitan el desenfoque activado; si no, vuelve la clásica.
+- 🎬 **Reproductor con dos tarjetas separadas**: la barra de progreso (con los tiempos) va en su propia tarjeta encima, y los botones en otra debajo.
+- 💎 Las dos tarjetas del reproductor son **cristal que desenfoca el propio vídeo** de detrás. Se desactiva en Ajustes → reproductor → *Desenfoque del reproductor* (o con el desenfoque en 0) y entonces vuelven las tarjetas sólidas.
+
 ## 1.21.0
 
 - 💎 **Liquid Glass en la barra de navegación**, inspirado en MeeTube: la barra flotante es ahora un cristal que desenfoca el contenido que pasa por debajo y, en Android 13+, lo curva en los bordes con un ligero fleco de color, grano fino y un reflejo de luz en el borde.

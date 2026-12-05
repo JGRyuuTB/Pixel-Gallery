@@ -100,8 +100,11 @@ class AppSettings(context: Context) {
         private set
     var navIconAnim by mutableStateOf(prefs.getBoolean("navIconAnim", true))
         private set
-    /** Barra de navegación de cristal líquido (estilo MeeTube): desenfoca y refracta lo que hay detrás */
-    var navGlass by mutableStateOf(prefs.getBoolean("navGlass", true))
+    /** Tipo de barra: 0 clásica, 1 cristal líquido, 2 escarcha, 3 anclada (cristal a todo el ancho) */
+    var navBarType by mutableIntStateOf(
+        if (prefs.contains("navBarType")) prefs.getInt("navBarType", 1).coerceIn(0, 3)
+        else if (prefs.getBoolean("navGlass", true)) 1 else 0,
+    )
         private set
 
     // Glass backdrop (used in Viewer chrome / optional glass panels)
@@ -118,6 +121,9 @@ class AppSettings(context: Context) {
     var seekStyle by mutableIntStateOf(prefs.getInt("seekStyle", 1).coerceIn(0, SEEK_STYLE_COUNT - 1))
         private set
     var playerFloating by mutableStateOf(prefs.getBoolean("playerFloating", true))
+        private set
+    /** Las tarjetas del reproductor son cristal que desenfoca el vídeo */
+    var playerGlass by mutableStateOf(prefs.getBoolean("playerGlass", true))
         private set
     var playerWidth by mutableIntStateOf(prefs.getInt("playerWidth", 100).coerceIn(75, 100))
         private set
@@ -241,9 +247,9 @@ class AppSettings(context: Context) {
         prefs.edit().putInt("navSize", navSize).apply()
     }
 
-    fun updateNavGlass(value: Boolean) {
-        navGlass = value
-        prefs.edit().putBoolean("navGlass", value).apply()
+    fun updateNavBarType(value: Int) {
+        navBarType = value.coerceIn(0, 3)
+        prefs.edit().putInt("navBarType", navBarType).apply()
     }
 
     fun updateNavIconAnim(value: Boolean) {
@@ -264,6 +270,11 @@ class AppSettings(context: Context) {
     fun updateLiquidGlass(value: Boolean) {
         liquidGlass = value
         prefs.edit().putBoolean("liquidGlass", value).apply()
+    }
+
+    fun updatePlayerGlass(value: Boolean) {
+        playerGlass = value
+        prefs.edit().putBoolean("playerGlass", value).apply()
     }
 
     fun updateAutoplay(value: Boolean) {

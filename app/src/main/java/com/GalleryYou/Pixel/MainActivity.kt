@@ -610,8 +610,9 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
     val selectionActive = (selected.isNotEmpty() && tab == 0) || (trashSelectionActive && tab == 2)
 
     // Liquid Glass (estilo MeeTube): la barra flotante es un cristal que desenfoca y refracta el contenido de detrás
-    val glassBar = settings.navGlass && !settings.nonExpressiveNavigationBar && !useRail &&
-        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.blur > 0
+    val canGlass = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.blur > 0
+    val navType = if (settings.nonExpressiveNavigationBar || useRail || (settings.navBarType != 0 && !canGlass)) 0 else settings.navBarType
+    val glassBar = navType != 0
     val navBackdrop = rememberBackdropState(settings)
     if (!glassBar) navBackdrop.level = 0
     val navGlassScheme = MaterialTheme.colorScheme
@@ -921,11 +922,14 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                         }
                                 }
                                 if (glassBar) {
-                                    val navCorner = 24.dp * (settings.navSize / 100f) + 8.dp
+                                    val docked = navType == 3
+                                    val navCorner = if (docked) 28.dp else 24.dp * (settings.navSize / 100f) + 8.dp
                                     Row(
                                         modifier = Modifier
-                                            .navigationBarsPadding()
-                                            .padding(bottom = 20.dp)
+                                            .then(
+                                                if (docked) Modifier.fillMaxWidth()
+                                                else Modifier.navigationBarsPadding().padding(bottom = 20.dp),
+                                            )
                                             .graphicsLayer {
                                                 val hide = if (settings.barHidesOnScroll && tab <= 2) glassBarHide.floatValue else 0f
                                                 translationY = hide
@@ -934,13 +938,19 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                             .navBarScrub(navScrub)
                                             .glassSurface(
                                                 state = navBackdrop,
-                                                tint = navGlassScheme.surfaceContainer.copy(alpha = 0.62f),
+                                                tint = navGlassScheme.surfaceContainer.copy(alpha = if (navType == 2) 0.45f else 0.62f),
                                                 fallback = navGlassScheme.surfaceContainer,
                                                 corner = navCorner,
-                                                refract = true,
+                                                extendBottom = docked,
+                                                refract = navType == 1,
+                                                frost = if (navType == 2) 0.12f else 0f,
+                                                flat = navType == 2,
                                             )
-                                            .padding(horizontal = 8.dp, vertical = 8.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                            .then(
+                                                if (docked) Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)
+                                                else Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                                            ),
+                                        horizontalArrangement = if (docked) Arrangement.SpaceEvenly else Arrangement.spacedBy(4.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         content = navItems,
                                     )

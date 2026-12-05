@@ -424,6 +424,12 @@
     <string name="settings_nav_size_desc">Make the navigation bar smaller or bigger</string>
     <string name="settings_nav_icon_anim">Icon animations</string>
     <string name="settings_nav_icon_anim_desc">Icons bounce and tilt when you pick a tab</string>
-    <string name="settings_nav_glass">Liquid Glass bar</string>
-    <string name="settings_nav_glass_desc">Navigation bar as floating glass that blurs and bends the content behind it (Android 12+, bending on 13+)</string>
+    <string name="settings_nav_type">Navigation bar type</string>
+    <string name="settings_nav_type_desc">Pick the look of the floating bar. Glass types need blur turned on (Android 12+)</string>
+    <string name="nav_type_classic">Classic</string>
+    <string name="nav_type_glass">Glass</string>
+    <string name="nav_type_frost">Frost</string>
+    <string name="nav_type_docked">Docked</string>
+    <string name="settings_player_glass">Player blur</string>
+    <string name="settings_player_glass_desc">Progress and button bars are glass that blurs the video behind them (needs blur on, Android 12+)</string>
 </resources>
