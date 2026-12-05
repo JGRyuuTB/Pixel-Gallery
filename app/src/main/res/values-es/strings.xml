@@ -424,4 +424,6 @@
     <string name="settings_nav_size_desc">Haz la barra de navegación más pequeña o más grande</string>
     <string name="settings_nav_icon_anim">Animación de iconos</string>
     <string name="settings_nav_icon_anim_desc">Los iconos rebotan y se inclinan al elegir una pestaña</string>
+    <string name="settings_nav_glass">Barra Liquid Glass</string>
+    <string name="settings_nav_glass_desc">La barra de navegación es un cristal flotante que desenfoca y dobla el contenido de detrás (Android 12+, refracción en 13+)</string>
 </resources>

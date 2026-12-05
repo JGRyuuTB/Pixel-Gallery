@@ -172,6 +172,16 @@ internal fun CustomizationSettingsPage(
                         enabled = !settings.nonExpressiveNavigationBar,
                     )
                     SettingsDivider()
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.BlurOn,
+                        title = stringResource(R.string.settings_nav_glass),
+                        subtitle = stringResource(R.string.settings_nav_glass_desc),
+                        enabled = settings.navGlass,
+                        onToggle = { settings.updateNavGlass(it) },
+                        available = !settings.nonExpressiveNavigationBar &&
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && settings.blur > 0,
+                    )
+                    SettingsDivider()
                     SettingsChoiceRow(
                         icon = Icons.Rounded.Palette,
                         title = stringResource(R.string.settings_nav_accent),

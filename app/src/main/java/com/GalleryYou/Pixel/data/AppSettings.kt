@@ -100,6 +100,9 @@ class AppSettings(context: Context) {
         private set
     var navIconAnim by mutableStateOf(prefs.getBoolean("navIconAnim", true))
         private set
+    /** Barra de navegación de cristal líquido (estilo MeeTube): desenfoca y refracta lo que hay detrás */
+    var navGlass by mutableStateOf(prefs.getBoolean("navGlass", true))
+        private set
 
     // Glass backdrop (used in Viewer chrome / optional glass panels)
     var blur by mutableIntStateOf(prefs.getInt("blur", 7).coerceIn(0, 7))
@@ -236,6 +239,11 @@ class AppSettings(context: Context) {
     fun updateNavSize(value: Int) {
         navSize = value.coerceIn(80, 130)
         prefs.edit().putInt("navSize", navSize).apply()
+    }
+
+    fun updateNavGlass(value: Boolean) {
+        navGlass = value
+        prefs.edit().putBoolean("navGlass", value).apply()
     }
 
     fun updateNavIconAnim(value: Boolean) {

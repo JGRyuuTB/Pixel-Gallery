@@ -1,5 +1,12 @@
 package com.GalleryYou.Pixel
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.platform.LocalDensity
 import com.GalleryYou.Pixel.ui.home.MoveSheet
 import android.Manifest
 import android.app.Activity
@@ -602,6 +609,28 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
 
     val selectionActive = (selected.isNotEmpty() && tab == 0) || (trashSelectionActive && tab == 2)
 
+    // Liquid Glass (estilo MeeTube): la barra flotante es un cristal que desenfoca y refracta el contenido de detrás
+    val glassBar = settings.navGlass && !settings.nonExpressiveNavigationBar && !useRail &&
+        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.blur > 0
+    val navBackdrop = rememberBackdropState(settings)
+    if (!glassBar) navBackdrop.level = 0
+    val navGlassScheme = MaterialTheme.colorScheme
+    val glassFg = contentOnGlass(
+        navBackdrop.glassLuma(navGlassScheme.background.luminance(), navGlassScheme.surfaceContainer.luminance()),
+    )
+    val glassDensity = LocalDensity.current
+    val glassBarHide = remember { mutableFloatStateOf(0f) }
+    val glassBarLimit = with(glassDensity) { 120.dp.toPx() }
+    val glassBarScroll = remember(glassBarLimit) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                glassBarHide.floatValue = (glassBarHide.floatValue - available.y).coerceIn(0f, glassBarLimit)
+                return Offset.Zero
+            }
+        }
+    }
+    LaunchedEffect(tab, glassBar) { glassBarHide.floatValue = 0f }
+
     CompositionLocalProvider(LocalThumbRegistry provides thumbRegistry) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             if (media == null) {
@@ -620,7 +649,8 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                             settings.barHidesOnScroll &&
                             tab <= 2
                         ) {
-                            Modifier.nestedScroll(floatingToolbarScrollBehavior)
+                            if (glassBar) Modifier.nestedScroll(glassBarScroll)
+                            else Modifier.nestedScroll(floatingToolbarScrollBehavior)
                         } else {
                             Modifier
                         }
@@ -634,7 +664,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                 targetState = tab,
                                 transitionSpec = { fadeThrough(settings.animations) },
                                 label = "homeTabs",
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxSize().backdropSource(navBackdrop),
                             ) { current ->
                                 when (current) {
                                     0 -> ExpressivePullToRefresh(
@@ -780,14 +810,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                     androidx.compose.animation.slideOutVertically(tween(200)) { it / 2 },
                                 modifier = Modifier.align(Alignment.BottomCenter),
                             ) {
-                                HorizontalFloatingToolbar(
-                                    expanded = true,
-                                    scrollBehavior = if (settings.barHidesOnScroll) floatingToolbarScrollBehavior else null,
-                                    modifier = Modifier
-                                        .navigationBarsPadding()
-                                        .padding(bottom = 20.dp)
-                                        .navBarScrub(navScrub),
-                                    content = {
+                                val navItems: @Composable RowScope.() -> Unit = {
                                         navTabs.forEach { item ->
                                             val isSel = (navScrub.hoveredTab ?: tab) == item.id
                                             val navPress = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
@@ -825,7 +848,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                                 label = "navContainer",
                                             )
                                             val contentColor by animateColorAsState(
-                                                targetValue = if (isSel) accentFg else scheme.onSurfaceVariant,
+                                                targetValue = if (isSel) accentFg else if (glassBar) glassFg.copy(alpha = 0.82f) else scheme.onSurfaceVariant,
                                                 animationSpec = tween(220),
                                                 label = "navContent",
                                             )
@@ -896,8 +919,42 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                                 }
                                             }
                                         }
-                                    },
-                                )
+                                }
+                                if (glassBar) {
+                                    val navCorner = 24.dp * (settings.navSize / 100f) + 8.dp
+                                    Row(
+                                        modifier = Modifier
+                                            .navigationBarsPadding()
+                                            .padding(bottom = 20.dp)
+                                            .graphicsLayer {
+                                                val hide = if (settings.barHidesOnScroll && tab <= 2) glassBarHide.floatValue else 0f
+                                                translationY = hide
+                                                alpha = 1f - 0.6f * (hide / glassBarLimit)
+                                            }
+                                            .navBarScrub(navScrub)
+                                            .glassSurface(
+                                                state = navBackdrop,
+                                                tint = navGlassScheme.surfaceContainer.copy(alpha = 0.62f),
+                                                fallback = navGlassScheme.surfaceContainer,
+                                                corner = navCorner,
+                                                refract = true,
+                                            )
+                                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        content = navItems,
+                                    )
+                                } else {
+                                    HorizontalFloatingToolbar(
+                                        expanded = true,
+                                        scrollBehavior = if (settings.barHidesOnScroll) floatingToolbarScrollBehavior else null,
+                                        modifier = Modifier
+                                            .navigationBarsPadding()
+                                            .padding(bottom = 20.dp)
+                                            .navBarScrub(navScrub),
+                                        content = navItems,
+                                    )
+                                }
                             }
                         }
 

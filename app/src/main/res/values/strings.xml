@@ -424,4 +424,6 @@
     <string name="settings_nav_size_desc">Make the navigation bar smaller or bigger</string>
     <string name="settings_nav_icon_anim">Icon animations</string>
     <string name="settings_nav_icon_anim_desc">Icons bounce and tilt when you pick a tab</string>
+    <string name="settings_nav_glass">Liquid Glass bar</string>
+    <string name="settings_nav_glass_desc">Navigation bar as floating glass that blurs and bends the content behind it (Android 12+, bending on 13+)</string>
 </resources>

@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 1.21.0
+
+- 💎 **Liquid Glass en la barra de navegación**, inspirado en MeeTube: la barra flotante es ahora un cristal que desenfoca el contenido que pasa por debajo y, en Android 13+, lo curva en los bordes con un ligero fleco de color, grano fino y un reflejo de luz en el borde.
+- 🎛️ Nuevo interruptor **Barra Liquid Glass** en Ajustes → barra de navegación (se apaga solo si el desenfoque está en 0 o en Android 11 o anterior; entonces vuelve la barra clásica).
+- La barra de cristal también se oculta al desplazarte (si lo tienes activado) y los iconos cambian de color solos para verse bien sobre el cristal.
+- El shader del cristal es propio y, si el móvil no pudiera compilarlo, la barra cae a un desenfoque normal en lugar de cerrar la app.
+
 ## 1.20.0
 
 - 🎬 Reproductor rediseñado por completo: el vídeo ocupa **toda la pantalla** (sin márgenes ni recuadro) y los controles flotan encima sobre un degradado; panel más compacto con el progreso y los tiempos en una sola fila.

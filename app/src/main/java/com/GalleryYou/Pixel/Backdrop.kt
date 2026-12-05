@@ -243,13 +243,20 @@ float sdRoundRect(float2 p, float2 halfSize, float r) {
     return min(max(q.x, q.y), 0.0) + length(max(q, float2(0.0))) - r;
 }
 
+// Grano fino + luz especular en el borde (estilo MeeTube); todo premultiplicado por alfa
+half4 finish(half4 c, float2 coord, float lit) {
+    float n = fract(sin(dot(coord, float2(12.9898, 78.233))) * 43758.5453);
+    half k = half((n - 0.5) * 0.035 + lit);
+    return half4(c.rgb + half3(k * c.a), c.a);
+}
+
 half4 main(float2 coord) {
     float2 halfSize = size * 0.5;
     float2 p = coord - halfSize;
     float inside = -sdRoundRect(p, halfSize, radius);
     float t = clamp(1.0 - inside / rim, 0.0, 1.0);
     if (t <= 0.0) {
-        return content.eval(coord);
+        return finish(content.eval(coord), coord, 0.0);
     }
     float2 ex = float2(1.0, 0.0);
     float2 ey = float2(0.0, 1.0);
@@ -265,7 +272,10 @@ half4 main(float2 coord) {
     half4 g = content.eval(clamp(coord + shift, lo, hi));
     half red = content.eval(clamp(coord + shift * (1.0 + disp), lo, hi)).r;
     half blue = content.eval(clamp(coord + shift * (1.0 - disp), lo, hi)).b;
-    return half4(red, g.g, blue, g.a);
+    // Luz que entra por arriba a la izquierda: el borde se enciende donde mira hacia ella
+    float facing = clamp(dot(n, normalize(float2(-0.6, -0.8))), 0.0, 1.0);
+    float lit = t * t * facing * 0.16;
+    return finish(half4(red, g.g, blue, g.a), coord, lit);
 }
 """
 
@@ -357,7 +367,7 @@ fun Modifier.glassSurface(
     // Aquí entrena Saitama: un solo golpe
     val refractLayer = rememberGraphicsLayer()
     val refractor = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) RefractionEffect() else null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) runCatching { RefractionEffect() }.getOrNull() else null
     }
     return this
         .onGloballyPositioned { pos = it.positionInRoot() }
@@ -380,7 +390,9 @@ fun Modifier.glassSurface(
                                 }
                             }
                         }
-                        refractor.apply(refractLayer, size.width, h, r, 24.dp.toPx(), strength, style?.dispersion ?: 0.12f)
+                        runCatching {
+                            refractor.apply(refractLayer, size.width, h, r, 24.dp.toPx(), strength, style?.dispersion ?: 0.12f)
+                        }
                         drawLayer(refractLayer)
                     } else {
                         translate(left = state.origin.x - pos.x, top = state.origin.y - pos.y) {
