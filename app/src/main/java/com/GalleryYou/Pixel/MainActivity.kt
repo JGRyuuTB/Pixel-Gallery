@@ -7,6 +7,10 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import com.GalleryYou.Pixel.ui.home.MoveSheet
 import android.Manifest
 import android.app.Activity
@@ -611,14 +615,23 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
 
     // Liquid Glass (estilo MeeTube): la barra flotante es un cristal que desenfoca y refracta el contenido de detrás
     val canGlass = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.blur > 0
-    val navType = if (settings.nonExpressiveNavigationBar || useRail || (settings.navBarType != 0 && !canGlass)) 0 else settings.navBarType
+    // 0 clásica, 1 cristal, 2 escarcha, 3 anclada, 4 tonal, 5 contorno, 6 degradado, 7 cristal oscuro
+    val navType = if (settings.nonExpressiveNavigationBar || useRail ||
+        (settings.navBarType in listOf(1, 2, 3, 7) && !canGlass)
+    ) 0 else settings.navBarType
     val glassBar = navType != 0
+    val blurBar = navType in listOf(1, 2, 3, 7)
     val navBackdrop = rememberBackdropState(settings)
-    if (!glassBar) navBackdrop.level = 0
+    if (!blurBar) navBackdrop.level = 0
     val navGlassScheme = MaterialTheme.colorScheme
     val glassFg = contentOnGlass(
         navBackdrop.glassLuma(navGlassScheme.background.luminance(), navGlassScheme.surfaceContainer.luminance()),
     )
+    val navFg: Color? = when (navType) {
+        1, 2, 3 -> glassFg.copy(alpha = 0.82f)
+        7 -> Color.White.copy(alpha = 0.88f)
+        else -> null
+    }
     val glassDensity = LocalDensity.current
     val glassBarHide = remember { mutableFloatStateOf(0f) }
     val glassBarLimit = with(glassDensity) { 120.dp.toPx() }
@@ -849,7 +862,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                                 label = "navContainer",
                                             )
                                             val contentColor by animateColorAsState(
-                                                targetValue = if (isSel) accentFg else if (glassBar) glassFg.copy(alpha = 0.82f) else scheme.onSurfaceVariant,
+                                                targetValue = if (isSel) accentFg else navFg ?: scheme.onSurfaceVariant,
                                                 animationSpec = tween(220),
                                                 label = "navContent",
                                             )
@@ -923,11 +936,40 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                 }
                                 if (glassBar) {
                                     val docked = navType == 3
+                                    val wide = docked || navType == 6
                                     val navCorner = if (docked) 28.dp else 24.dp * (settings.navSize / 100f) + 8.dp
+                                    val barShape = RoundedCornerShape(navCorner)
+                                    val container: Modifier = when (navType) {
+                                        1, 2, 3, 7 -> Modifier.glassSurface(
+                                            state = navBackdrop,
+                                            tint = if (navType == 7) Color.Black.copy(alpha = 0.55f)
+                                            else navGlassScheme.surfaceContainer.copy(alpha = if (navType == 2) 0.45f else 0.62f),
+                                            fallback = navGlassScheme.surfaceContainer,
+                                            corner = navCorner,
+                                            extendBottom = docked,
+                                            refract = navType == 1 || navType == 7,
+                                            frost = if (navType == 2) 0.12f else 0f,
+                                            flat = navType == 2,
+                                        )
+                                        4 -> Modifier
+                                            .shadow(6.dp, barShape)
+                                            .background(navGlassScheme.surfaceContainerHighest, barShape)
+                                        5 -> Modifier
+                                            .background(navGlassScheme.background.copy(alpha = 0.88f), barShape)
+                                            .border(
+                                                1.5.dp,
+                                                Brush.linearGradient(listOf(navGlassScheme.primary, navGlassScheme.tertiary)),
+                                                barShape,
+                                            )
+                                        6 -> Modifier.background(
+                                            Brush.verticalGradient(listOf(Color.Transparent, navGlassScheme.background.copy(alpha = 0.92f))),
+                                        )
+                                        else -> Modifier
+                                    }
                                     Row(
                                         modifier = Modifier
                                             .then(
-                                                if (docked) Modifier.fillMaxWidth()
+                                                if (wide) Modifier.fillMaxWidth()
                                                 else Modifier.navigationBarsPadding().padding(bottom = 20.dp),
                                             )
                                             .graphicsLayer {
@@ -936,21 +978,12 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                                 alpha = 1f - 0.6f * (hide / glassBarLimit)
                                             }
                                             .navBarScrub(navScrub)
-                                            .glassSurface(
-                                                state = navBackdrop,
-                                                tint = navGlassScheme.surfaceContainer.copy(alpha = if (navType == 2) 0.45f else 0.62f),
-                                                fallback = navGlassScheme.surfaceContainer,
-                                                corner = navCorner,
-                                                extendBottom = docked,
-                                                refract = navType == 1,
-                                                frost = if (navType == 2) 0.12f else 0f,
-                                                flat = navType == 2,
-                                            )
+                                            .then(container)
                                             .then(
-                                                if (docked) Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)
+                                                if (wide) Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)
                                                 else Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                                             ),
-                                        horizontalArrangement = if (docked) Arrangement.SpaceEvenly else Arrangement.spacedBy(4.dp),
+                                        horizontalArrangement = if (wide) Arrangement.SpaceEvenly else Arrangement.spacedBy(4.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         content = navItems,
                                     )

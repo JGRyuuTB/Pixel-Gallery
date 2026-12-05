@@ -485,6 +485,79 @@ internal fun SettingsChoiceRow(
     }
 }
 
+/** Como SettingsChoiceRow, pero reparte muchas opciones en varias filas de 3 botones */
+@Composable
+internal fun SettingsChoiceGridRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    tint: Color = MaterialTheme.colorScheme.primary,
+    enabled: Boolean = true,
+) {
+    val haptics = rememberGalleryHaptics()
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(18.dp))
+            .settingsJumpTarget(title)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SettingsRowIcon(icon = icon, tint = tint)
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                if (subtitle.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = subtitle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp,
+                    )
+                }
+            }
+        }
+        labels.withIndex().toList().chunked(3).forEach { rowItems ->
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            ) {
+                rowItems.forEachIndexed { pos, item ->
+                    val index = item.index
+                    ToggleButton(
+                        checked = selectedIndex == index,
+                        enabled = enabled,
+                        onCheckedChange = {
+                            if (selectedIndex != index) {
+                                haptics.confirm()
+                                onSelect(index)
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        colors = settingsChoiceButtonColors(tint),
+                        shapes = when (pos) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            rowItems.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                    ) {
+                        Text(text = item.value, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun SettingsSliderRow(
     icon: ImageVector,

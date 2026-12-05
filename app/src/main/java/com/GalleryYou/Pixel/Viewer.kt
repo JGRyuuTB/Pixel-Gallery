@@ -353,7 +353,29 @@ fun ViewerScreen(
                             Brush.verticalGradient(listOf(colors.surfaceContainerHigh, colors.surface))
                         },
                     ),
-            )
+            ) {
+                // Las franjas que rodean al vídeo muestran su miniatura desenfocada en vez de negro
+                if (current.isVideo && settings.playerGlass &&
+                    android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.blur > 0
+                ) {
+                    Crossfade(targetState = current.uri, label = "videoAmbient") { uri ->
+                        AsyncImage(
+                            model = thumbRequest(uri, 256),
+                            imageLoader = LocalGalleryLoader.current,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    scaleX = 1.35f
+                                    scaleY = 1.35f
+                                }
+                                .blur(44.dp, BlurredEdgeTreatment.Unbounded),
+                        )
+                    }
+                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+                }
+            }
             Box(
                 Modifier
                     .fillMaxSize()
@@ -663,6 +685,7 @@ private fun PlayerFrame(
     height: Dp,
     scale: Float,
     corner: Dp,
+    glassRim: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Box(
@@ -673,10 +696,58 @@ private fun PlayerFrame(
                 alpha = ((scale - 0.85f) / 0.15f).coerceIn(0f, 1f)
             }
             .size(width, height)
-            .clip(RoundedCornerShape(corner)),
+            .clip(RoundedCornerShape(corner))
+            .then(
+                if (glassRim) {
+                    Modifier.drawWithContent {
+                        drawContent()
+                        drawGlassRim(corner.toPx())
+                    }
+                } else {
+                    Modifier
+                },
+            ),
     ) {
         content()
     }
+}
+
+/** Borde de cristal líquido: reflejo arriba, grosor de lente en el borde y un aro brillante */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlassRim(corner: Float) {
+    // Luz que entra por arriba
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.16f), Color.Transparent),
+            startY = 0f,
+            endY = size.height * 0.2f,
+        ),
+    )
+    // Grosor de la lente: dos aros suaves hacia dentro
+    val thick = 9.dp.toPx()
+    drawRoundRect(
+        brush = Brush.linearGradient(
+            listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.04f), Color.White.copy(alpha = 0.14f)),
+            start = Offset.Zero,
+            end = Offset(size.width, size.height),
+        ),
+        topLeft = Offset(thick / 2f, thick / 2f),
+        size = Size(size.width - thick, size.height - thick),
+        cornerRadius = CornerRadius((corner - thick / 2f).coerceAtLeast(0f)),
+        style = Stroke(width = thick),
+    )
+    // Aro fino y brillante
+    val sw = 1.4.dp.toPx()
+    drawRoundRect(
+        brush = Brush.linearGradient(
+            listOf(Color.White.copy(alpha = 0.90f), Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.60f)),
+            start = Offset.Zero,
+            end = Offset(size.width, size.height),
+        ),
+        topLeft = Offset(sw / 2f, sw / 2f),
+        size = Size(size.width - sw, size.height - sw),
+        cornerRadius = CornerRadius((corner - sw / 2f).coerceAtLeast(0f)),
+        style = Stroke(width = sw),
+    )
 }
 
 /** Isekai: otro mundo, otra función */
@@ -734,6 +805,7 @@ private fun VideoStage(
     topPad: Dp = 0.dp,
     bottomPad: Dp = 0.dp,
     fill: Boolean = false,
+    glass: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     var shown by remember { mutableStateOf(false) }
@@ -771,7 +843,8 @@ private fun VideoStage(
                 width = w,
                 height = h,
                 scale = appear,
-                corner = 0.dp,
+                corner = if (glass && !fill) 22.dp else 0.dp,
+                glassRim = glass && !fill,
                 content = content,
             )
         }
@@ -947,6 +1020,7 @@ private fun VideoPlayerContent(
             topPad = topPad,
             bottomPad = bottomPad,
             fill = fillScreen,
+            glass = settings.playerGlass && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.blur > 0,
         ) {
             // Hasta que ExoPlayer pinta su primer fotograma se ve la miniatura en lugar de un recuadro negro, y luego se funde (adiós al salto gris → negro → vídeo)
             var rendered by remember(m.uri) { mutableStateOf(false) }

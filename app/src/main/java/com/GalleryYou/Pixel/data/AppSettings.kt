@@ -100,9 +100,9 @@ class AppSettings(context: Context) {
         private set
     var navIconAnim by mutableStateOf(prefs.getBoolean("navIconAnim", true))
         private set
-    /** Tipo de barra: 0 clásica, 1 cristal líquido, 2 escarcha, 3 anclada (cristal a todo el ancho) */
+    /** Tipo de barra: 0 clásica, 1 cristal líquido, 2 escarcha, 3 anclada, 4 tonal, 5 contorno, 6 degradado, 7 cristal oscuro */
     var navBarType by mutableIntStateOf(
-        if (prefs.contains("navBarType")) prefs.getInt("navBarType", 1).coerceIn(0, 3)
+        if (prefs.contains("navBarType")) prefs.getInt("navBarType", 1).coerceIn(0, 7)
         else if (prefs.getBoolean("navGlass", true)) 1 else 0,
     )
         private set
@@ -248,7 +248,7 @@ class AppSettings(context: Context) {
     }
 
     fun updateNavBarType(value: Int) {
-        navBarType = value.coerceIn(0, 3)
+        navBarType = value.coerceIn(0, 7)
         prefs.edit().putInt("navBarType", navBarType).apply()
     }
 

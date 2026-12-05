@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 1.23.0
+
+- 🧭 **8 tipos de barra de navegación**: Clásica, Cristal, Escarcha, Anclada, y cuatro nuevos: **Tonal** (píldora sólida con sombra), **Contorno** (con borde degradado de tus colores), **Degradado** (sin caja, a todo el ancho con fundido inferior) y **Cristal oscuro** (cristal teñido de negro con iconos blancos). El selector ahora reparte las opciones en filas de tres.
+- 🎬 **Bordes de cristal en el vídeo**: el vídeo tiene esquinas redondeadas con borde Liquid Glass (reflejo superior, grosor de lente y aro brillante) y las franjas que lo rodean muestran su miniatura desenfocada en lugar de negro. Se activa con *Desenfoque del reproductor*.
+
 ## 1.22.0
 
 - 🧭 **4 tipos de barra de navegación a elegir** (Ajustes → barra de navegación): **Clásica** (Material 3), **Cristal** (Liquid Glass con refracción), **Escarcha** (cristal esmerilado sin curvar los bordes) y **Anclada** (cristal a todo el ancho pegado abajo). Los tipos de cristal necesitan el desenfoque activado; si no, vuelve la clásica.

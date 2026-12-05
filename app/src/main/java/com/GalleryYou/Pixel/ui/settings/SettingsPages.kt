@@ -172,7 +172,7 @@ internal fun CustomizationSettingsPage(
                         enabled = !settings.nonExpressiveNavigationBar,
                     )
                     SettingsDivider()
-                    SettingsChoiceRow(
+                    SettingsChoiceGridRow(
                         icon = Icons.Rounded.BlurOn,
                         title = stringResource(R.string.settings_nav_type),
                         subtitle = stringResource(R.string.settings_nav_type_desc),
@@ -181,6 +181,10 @@ internal fun CustomizationSettingsPage(
                             stringResource(R.string.nav_type_glass),
                             stringResource(R.string.nav_type_frost),
                             stringResource(R.string.nav_type_docked),
+                            stringResource(R.string.nav_type_tonal),
+                            stringResource(R.string.nav_type_outline),
+                            stringResource(R.string.nav_type_fade),
+                            stringResource(R.string.nav_type_dark),
                         ),
                         selectedIndex = settings.navBarType,
                         onSelect = { settings.updateNavBarType(it) },
