@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 1.24.0
+
+- ✨ **Ajustes con animaciones**: las páginas se abren y se cierran deslizándose con rebote y fundido, el menú de atrás se aleja un poco, los submenús cambian con un deslizamiento suave y cada sección aparece subiendo.
+- 🧭 **Página propia de la barra de navegación** (Ajustes → Barra de navegación) con todo junto: tipo de barra (ahora 9, con el nuevo **Neón** de borde animado), estilo del indicador, color, mostrar texto (solo seleccionado, siempre o nunca), **tamaño**, **grosor**, **distancia al borde inferior**, **posición** (izquierda, centro o derecha) y el interruptor para que la barra **se oculte o se quede quieta al desplazar**.
+- 🔍 La barra de cristal ahora tiene un velo suave y los iconos cambian de color según el tema, así que se leen bien sobre fotos claras y oscuras.
+- 💎 **Interfaz Liquid Glass** (interruptor en Ajustes → Personalización): botones de la barra superior del visor, buscador, filtros Todo/Fotos/Vídeos y tarjetas de Ajustes con relleno de cristal, reflejo superior y aro de luz, y los botones se hunden con rebote al pulsar.
+
 ## 1.23.0
 
 - 🧭 **8 tipos de barra de navegación**: Clásica, Cristal, Escarcha, Anclada, y cuatro nuevos: **Tonal** (píldora sólida con sombra), **Contorno** (con borde degradado de tus colores), **Degradado** (sin caja, a todo el ancho con fundido inferior) y **Cristal oscuro** (cristal teñido de negro con iconos blancos). El selector ahora reparte las opciones en filas de tres.

@@ -12,6 +12,9 @@ import com.GalleryYou.Pixel.data.rememberIsAnimated
 import com.GalleryYou.Pixel.data.thumbRequest
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.snap
+import com.GalleryYou.Pixel.ui.components.LocalUiGlass
+import com.GalleryYou.Pixel.ui.components.glassLook
+import com.GalleryYou.Pixel.ui.components.glassPress
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -484,18 +487,36 @@ fun ViewerScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        androidx.compose.material3.FilledTonalIconButton(
-                            onClick = onClose,
-                            modifier = Modifier.size(44.dp),
-                        ) {
-                            Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.cd_back))
+                        val uiGlass = LocalUiGlass.current
+                        if (uiGlass) {
+                            IconButton(
+                                onClick = onClose,
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .glassPress()
+                                    .glassLook(CircleShape, tint = colors.surfaceContainerHigh, tintAlpha = 0.62f),
+                            ) {
+                                Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.cd_back), tint = colors.onSurface)
+                            }
+                        } else {
+                            androidx.compose.material3.FilledTonalIconButton(
+                                onClick = onClose,
+                                modifier = Modifier.size(44.dp),
+                            ) {
+                                Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.cd_back))
+                            }
                         }
                         Surface(
                             shape = RoundedCornerShape(22.dp),
-                            color = colors.surfaceContainerHigh,
+                            color = if (uiGlass) Color.Transparent else colors.surfaceContainerHigh,
                             contentColor = colors.onSurface,
-                            tonalElevation = 2.dp,
-                            modifier = Modifier.weight(1f, fill = false),
+                            tonalElevation = if (uiGlass) 0.dp else 2.dp,
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .then(
+                                    if (uiGlass) Modifier.glassLook(RoundedCornerShape(22.dp), tint = colors.surfaceContainerHigh, tintAlpha = 0.62f)
+                                    else Modifier,
+                                ),
                         ) {
                             Column(Modifier.padding(horizontal = 14.dp, vertical = 5.dp)) {
                                 Text(
@@ -516,9 +537,14 @@ fun ViewerScreen(
                         Spacer(Modifier.weight(1f))
                         Surface(
                             shape = RoundedCornerShape(22.dp),
-                            color = colors.surfaceContainerHigh,
+                            color = if (uiGlass) Color.Transparent else colors.surfaceContainerHigh,
                             contentColor = colors.onSurface,
-                            tonalElevation = 2.dp,
+                            tonalElevation = if (uiGlass) 0.dp else 2.dp,
+                            modifier = if (uiGlass) {
+                                Modifier.glassLook(RoundedCornerShape(22.dp), tint = colors.surfaceContainerHigh, tintAlpha = 0.62f)
+                            } else {
+                                Modifier
+                            },
                         ) {
                             Row(
                                 Modifier.padding(horizontal = 2.dp),

@@ -81,6 +81,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.graphicsLayer
+import com.GalleryYou.Pixel.LocalAnimations
 import com.GalleryYou.Pixel.R
 import com.GalleryYou.Pixel.ui.components.LocalInSegmentedColumn
 import com.GalleryYou.Pixel.ui.components.SegmentedColumn
@@ -220,7 +222,21 @@ internal fun SettingsSection(
     title: String,
     content: @Composable () -> Unit,
 ) {
-    Column {
+    // Entrada con un pequeño rebote: sube y se desvanece al aparecer
+    val animate = LocalAnimations.current
+    var shown by remember { mutableStateOf(!animate) }
+    LaunchedEffect(Unit) { shown = true }
+    val appear by animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessLow),
+        label = "sectionAppear",
+    )
+    Column(
+        modifier = Modifier.graphicsLayer {
+            alpha = appear.coerceIn(0f, 1f)
+            translationY = (1f - appear) * 40.dp.toPx()
+        },
+    ) {
         Text(
             text = title.uppercase(),
             color = MaterialTheme.colorScheme.primary,

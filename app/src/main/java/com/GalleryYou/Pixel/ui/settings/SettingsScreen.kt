@@ -47,6 +47,24 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.material.icons.rounded.Dock
+import androidx.compose.ui.graphics.graphicsLayer
 import com.GalleryYou.Pixel.AppLanguages
 import com.GalleryYou.Pixel.BuildConfig
 import com.GalleryYou.Pixel.LanguageDialog
@@ -68,6 +86,7 @@ import kotlin.math.roundToInt
 
 private enum class SettingsPage {
     CUSTOMIZATION,
+    NAVBAR,
     COLOR_PALETTE,
     DISPLAY_SIZE,
     APP_ICON,
@@ -167,26 +186,81 @@ fun SettingsScreen(
                 childOpen = openPage != null,
                 onBack = { navigateUp() },
                 background = {
-                    SettingsHub(
-                        settings = settings,
-                        updater = updater,
-                        selectedPage = null,
-                        onOpenPage = { openPage = it },
-                        onOpenLanguage = { showLanguage = true },
+                    // El menú se aleja un poco cuando se abre una página encima
+                    val recede by animateFloatAsState(
+                        targetValue = if (openPage != null) 1f else 0f,
+                        animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessLow),
+                        label = "hubRecede",
                     )
-                },
-                foreground = { _ ->
-                    val page = openPage
-                    if (page != null) {
-                        SettingsDetailContent(
-                            page = page,
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                val scale = 1f - 0.04f * recede
+                                scaleX = scale
+                                scaleY = scale
+                                alpha = 1f - 0.4f * recede
+                            },
+                    ) {
+                        SettingsHub(
                             settings = settings,
                             updater = updater,
-                            isDark = isDark,
-                            onNavigate = { openPage = it },
+                            selectedPage = null,
+                            onOpenPage = { openPage = it },
                             onOpenLanguage = { showLanguage = true },
-                            onBack = { navigateUp() },
                         )
+                    }
+                },
+                foreground = { committed ->
+                    var lastPage by remember { mutableStateOf<SettingsPage?>(null) }
+                    if (openPage != null) lastPage = openPage
+                    AnimatedVisibility(
+                        visible = openPage != null,
+                        enter = if (settings.animations) {
+                            fadeIn(tween(220)) +
+                                slideInHorizontally(spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)) { it / 3 } +
+                                scaleIn(initialScale = 0.94f)
+                        } else {
+                            EnterTransition.None
+                        },
+                        exit = if (committed || !settings.animations) {
+                            ExitTransition.None
+                        } else {
+                            fadeOut(tween(140)) + slideOutHorizontally(tween(240)) { it / 4 } + scaleOut(targetScale = 0.96f)
+                        },
+                    ) {
+                        val page = lastPage
+                        if (page != null) {
+                            AnimatedContent(
+                                targetState = page,
+                                transitionSpec = {
+                                    if (!settings.animations) {
+                                        EnterTransition.None togetherWith ExitTransition.None
+                                    } else {
+                                        val deeper = targetState.parent == initialState || (targetState.parent == null && initialState.parent == null)
+                                        val sign = if (deeper) 1 else -1
+                                        (
+                                            fadeIn(tween(240, delayMillis = 60)) +
+                                                slideInHorizontally(tween(340, easing = FastOutSlowInEasing)) { it * sign / 4 }
+                                            ) togetherWith (
+                                            fadeOut(tween(140)) +
+                                                slideOutHorizontally(tween(340, easing = FastOutSlowInEasing)) { -it * sign / 6 }
+                                            )
+                                    }
+                                },
+                                label = "settingsPage",
+                            ) { target ->
+                                SettingsDetailContent(
+                                    page = target,
+                                    settings = settings,
+                                    updater = updater,
+                                    isDark = isDark,
+                                    onNavigate = { openPage = it },
+                                    onOpenLanguage = { showLanguage = true },
+                                    onBack = { navigateUp() },
+                                )
+                            }
+                        }
                     }
                 },
             )
@@ -228,7 +302,12 @@ private fun SettingsDetailContent(
             onOpenPalette = { onNavigate(SettingsPage.COLOR_PALETTE) },
             onOpenDisplaySize = { onNavigate(SettingsPage.DISPLAY_SIZE) },
             onOpenAppIcon = { onNavigate(SettingsPage.APP_ICON) },
+            onOpenNavBar = { onNavigate(SettingsPage.NAVBAR) },
             onOpenLanguage = onOpenLanguage,
+            onBack = onBack,
+        )
+        SettingsPage.NAVBAR -> NavBarSettingsPage(
+            settings = settings,
             onBack = onBack,
         )
         SettingsPage.COLOR_PALETTE -> ColorPaletteScreen(
@@ -402,6 +481,17 @@ private fun SettingsHub(
                                 tint = MaterialTheme.colorScheme.tertiary,
                                 iconShape = MaterialShapes.Cookie9Sided.toShape(),
                                 explanation = stringResource(R.string.si_hub_customization),
+                            )
+                            SettingsDivider()
+                            SettingsHubRow(
+                                icon = Icons.Rounded.Dock,
+                                title = stringResource(R.string.settings_navigation_bar),
+                                value = stringResource(navTypeLabelRes(settings.navBarType)),
+                                onClick = { onOpenPage(SettingsPage.NAVBAR) },
+                                selected = selectedPage == SettingsPage.NAVBAR,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                iconShape = MaterialShapes.SoftBurst.toShape(),
+                                explanation = stringResource(R.string.si_hub_navbar),
                             )
                         }
                     }

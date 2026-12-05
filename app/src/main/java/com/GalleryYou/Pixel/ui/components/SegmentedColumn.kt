@@ -47,6 +47,7 @@ fun SegmentedColumn(
     val press = remember { mutableStateMapOf<Int, Animatable<Float, AnimationVector1D>>() }
     val scope = rememberCoroutineScope()
     val spec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val glass = LocalUiGlass.current
     fun shapeOf(index: Int, count: Int): Shape =
         segmentedRowShape(index, count, rounding = press[index]?.value ?: 0f)
 
@@ -76,7 +77,10 @@ fun SegmentedColumn(
                     val rects = segments.value
                     rects.forEachIndexed { index, rect ->
                         val outline = shapeOf(index, rects.size).createOutline(rect.size, layoutDirection, this)
-                        translate(rect.left, rect.top) { drawOutline(outline, containerColor) }
+                        translate(rect.left, rect.top) {
+                            drawOutline(outline, containerColor)
+                            if (glass) drawGlassHighlights(outline, rect.width, rect.height)
+                        }
                     }
                 },
         ) { measurables, constraints ->

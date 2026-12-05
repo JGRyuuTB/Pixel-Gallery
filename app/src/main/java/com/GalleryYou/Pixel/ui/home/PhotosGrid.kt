@@ -101,8 +101,11 @@ import com.GalleryYou.Pixel.popIn
 import com.GalleryYou.Pixel.popOut
 import com.GalleryYou.Pixel.ui.components.AmbientBackground
 import com.GalleryYou.Pixel.ui.components.EmptyState
+import com.GalleryYou.Pixel.ui.components.LocalUiGlass
 import com.GalleryYou.Pixel.ui.components.SearchEmptyState
 import com.GalleryYou.Pixel.ui.components.SearchField
+import com.GalleryYou.Pixel.ui.components.glassLook
+import com.GalleryYou.Pixel.ui.components.glassPress
 import com.GalleryYou.Pixel.util.rememberGalleryHaptics
 import java.util.Calendar
 import kotlinx.coroutines.delay
@@ -209,6 +212,7 @@ internal fun PhotosHomeHeader(
         ) {
             filters.forEachIndexed { index, (id, label, icon) ->
                 val checked = filterMode == id
+                val glassUi = LocalUiGlass.current
                 ToggleButton(
                     checked = checked,
                     onCheckedChange = {
@@ -217,15 +221,24 @@ internal fun PhotosHomeHeader(
                             onFilterChange(id)
                         }
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .glassPress()
+                        .then(
+                            if (glassUi) {
+                                Modifier.glassLook(RoundedCornerShape(50), tint = MaterialTheme.colorScheme.surfaceContainerHigh, tintAlpha = 0.6f)
+                            } else {
+                                Modifier
+                            },
+                        ),
                     shapes = when (index) {
                         0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                         filters.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                         else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                     },
                     colors = ToggleButtonDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        containerColor = if (glassUi) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        checkedContainerColor = if (glassUi) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f) else MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ),

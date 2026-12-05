@@ -59,6 +59,7 @@ internal fun CustomizationSettingsPage(
     onOpenPalette: () -> Unit,
     onOpenDisplaySize: () -> Unit,
     onOpenAppIcon: () -> Unit,
+    onOpenNavBar: () -> Unit,
     onOpenLanguage: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -137,99 +138,12 @@ internal fun CustomizationSettingsPage(
         item {
             SettingsSection(title = stringResource(R.string.settings_navigation_bar)) {
                 SettingsCard {
-                    SettingsToggleRow(
+                    SettingsRow(
                         icon = Icons.Rounded.Dock,
-                        title = stringResource(R.string.settings_non_expressive_nav),
-                        subtitle = stringResource(R.string.settings_non_expressive_nav_desc),
-                        enabled = settings.nonExpressiveNavigationBar,
-                        onToggle = { settings.updateNonExpressiveNavigationBar(it) },
-                    )
-                    SettingsDivider()
-                    SettingsChoiceRow(
-                        icon = Icons.Rounded.Label,
-                        title = stringResource(R.string.settings_tab_labels),
-                        subtitle = stringResource(R.string.settings_tab_labels_desc),
-                        labels = listOf(
-                            stringResource(R.string.tab_labels_selected),
-                            stringResource(R.string.tab_labels_always),
-                            stringResource(R.string.tab_labels_never),
-                        ),
-                        selectedIndex = NavTabLabels.entries.indexOf(settings.tabLabels).coerceIn(0, 2),
-                        onSelect = { settings.updateTabLabels(NavTabLabels.entries[it]) },
-                    )
-                    SettingsDivider()
-                    SettingsChoiceRow(
-                        icon = Icons.Rounded.Dock,
-                        title = stringResource(R.string.settings_nav_style),
-                        subtitle = stringResource(R.string.settings_nav_style_desc),
-                        labels = listOf(
-                            stringResource(R.string.nav_style_pill),
-                            stringResource(R.string.nav_style_bubble),
-                            stringResource(R.string.nav_style_dot),
-                        ),
-                        selectedIndex = settings.navStyle,
-                        onSelect = { settings.updateNavStyle(it) },
-                        enabled = !settings.nonExpressiveNavigationBar,
-                    )
-                    SettingsDivider()
-                    SettingsChoiceGridRow(
-                        icon = Icons.Rounded.BlurOn,
-                        title = stringResource(R.string.settings_nav_type),
-                        subtitle = stringResource(R.string.settings_nav_type_desc),
-                        labels = listOf(
-                            stringResource(R.string.nav_type_classic),
-                            stringResource(R.string.nav_type_glass),
-                            stringResource(R.string.nav_type_frost),
-                            stringResource(R.string.nav_type_docked),
-                            stringResource(R.string.nav_type_tonal),
-                            stringResource(R.string.nav_type_outline),
-                            stringResource(R.string.nav_type_fade),
-                            stringResource(R.string.nav_type_dark),
-                        ),
-                        selectedIndex = settings.navBarType,
-                        onSelect = { settings.updateNavBarType(it) },
-                        enabled = !settings.nonExpressiveNavigationBar,
-                    )
-                    SettingsDivider()
-                    SettingsChoiceRow(
-                        icon = Icons.Rounded.Palette,
-                        title = stringResource(R.string.settings_nav_accent),
-                        subtitle = stringResource(R.string.settings_nav_accent_desc),
-                        labels = listOf(
-                            stringResource(R.string.nav_accent_primary),
-                            stringResource(R.string.nav_accent_secondary),
-                            stringResource(R.string.nav_accent_tertiary),
-                        ),
-                        selectedIndex = settings.navAccent,
-                        onSelect = { settings.updateNavAccent(it) },
-                    )
-                    SettingsDivider()
-                    SettingsSliderRow(
-                        icon = Icons.Rounded.Dock,
-                        title = stringResource(R.string.settings_nav_size),
-                        subtitle = stringResource(R.string.settings_nav_size_desc),
-                        valueText = "${settings.navSize}%",
-                        value = settings.navSize,
-                        range = 80..130,
-                        onChange = { settings.updateNavSize(it) },
-                        enabled = !settings.nonExpressiveNavigationBar,
-                    )
-                    SettingsDivider()
-                    SettingsToggleRow(
-                        icon = Icons.Rounded.Animation,
-                        title = stringResource(R.string.settings_nav_icon_anim),
-                        subtitle = stringResource(R.string.settings_nav_icon_anim_desc),
-                        enabled = settings.navIconAnim,
-                        onToggle = { settings.updateNavIconAnim(it) },
-                    )
-                    SettingsDivider()
-                    SettingsToggleRow(
-                        icon = Icons.Rounded.SwipeDown,
-                        title = stringResource(R.string.settings_bar_hides_on_scroll),
-                        subtitle = stringResource(R.string.settings_bar_hides_on_scroll_desc),
-                        enabled = settings.barHidesOnScroll,
-                        onToggle = { settings.updateBarHidesOnScroll(it) },
-                        available = !settings.nonExpressiveNavigationBar,
+                        title = stringResource(R.string.settings_navigation_bar),
+                        subtitle = stringResource(R.string.settings_navbar_link_desc),
+                        onClick = onOpenNavBar,
+                        showChevron = true,
                     )
                     SettingsDivider()
                     SettingsToggleRow(
@@ -265,6 +179,14 @@ internal fun CustomizationSettingsPage(
                         onToggle = { settings.updateLiquidGlass(it) },
                         available = canBlur && settings.blur > 0,
                         explanation = stringResource(R.string.si_toggle_blur),
+                    )
+                    SettingsDivider()
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.AutoAwesome,
+                        title = stringResource(R.string.settings_ui_glass),
+                        subtitle = stringResource(R.string.settings_ui_glass_desc),
+                        enabled = settings.uiGlass,
+                        onToggle = { settings.updateUiGlass(it) },
                     )
                     SettingsDivider()
                     SettingsToggleRow(
@@ -559,6 +481,171 @@ internal fun UpdatesSettingsPage(
                         subtitle = stringResource(R.string.settings_auto_update_desc),
                         enabled = settings.autoUpdate,
                         onToggle = { settings.updateAutoUpdate(it) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+
+internal fun navTypeLabelRes(type: Int): Int = when (type) {
+    1 -> R.string.nav_type_glass
+    2 -> R.string.nav_type_frost
+    3 -> R.string.nav_type_docked
+    4 -> R.string.nav_type_tonal
+    5 -> R.string.nav_type_outline
+    6 -> R.string.nav_type_fade
+    7 -> R.string.nav_type_dark
+    8 -> R.string.nav_type_neon
+    else -> R.string.nav_type_classic
+}
+
+@Composable
+internal fun NavBarSettingsPage(
+    settings: AppSettings,
+    onBack: () -> Unit,
+) {
+    val custom = !settings.nonExpressiveNavigationBar
+    SettingsDetailScaffold(
+        title = stringResource(R.string.settings_navigation_bar),
+        onBack = onBack,
+    ) {
+        item {
+            SettingsSection(title = stringResource(R.string.settings_navbar_design)) {
+                SettingsCard {
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.Dock,
+                        title = stringResource(R.string.settings_non_expressive_nav),
+                        subtitle = stringResource(R.string.settings_non_expressive_nav_desc),
+                        enabled = settings.nonExpressiveNavigationBar,
+                        onToggle = { settings.updateNonExpressiveNavigationBar(it) },
+                    )
+                    SettingsDivider()
+                    SettingsChoiceGridRow(
+                        icon = Icons.Rounded.BlurOn,
+                        title = stringResource(R.string.settings_nav_type),
+                        subtitle = stringResource(R.string.settings_nav_type_desc),
+                        labels = (0..8).map { stringResource(navTypeLabelRes(it)) },
+                        selectedIndex = settings.navBarType,
+                        onSelect = { settings.updateNavBarType(it) },
+                        enabled = custom,
+                    )
+                    SettingsDivider()
+                    SettingsChoiceRow(
+                        icon = Icons.Rounded.Dock,
+                        title = stringResource(R.string.settings_nav_style),
+                        subtitle = stringResource(R.string.settings_nav_style_desc),
+                        labels = listOf(
+                            stringResource(R.string.nav_style_pill),
+                            stringResource(R.string.nav_style_bubble),
+                            stringResource(R.string.nav_style_dot),
+                        ),
+                        selectedIndex = settings.navStyle,
+                        onSelect = { settings.updateNavStyle(it) },
+                        enabled = custom,
+                    )
+                    SettingsDivider()
+                    SettingsChoiceRow(
+                        icon = Icons.Rounded.Palette,
+                        title = stringResource(R.string.settings_nav_accent),
+                        subtitle = stringResource(R.string.settings_nav_accent_desc),
+                        labels = listOf(
+                            stringResource(R.string.nav_accent_primary),
+                            stringResource(R.string.nav_accent_secondary),
+                            stringResource(R.string.nav_accent_tertiary),
+                        ),
+                        selectedIndex = settings.navAccent,
+                        onSelect = { settings.updateNavAccent(it) },
+                    )
+                    SettingsDivider()
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.Animation,
+                        title = stringResource(R.string.settings_nav_icon_anim),
+                        subtitle = stringResource(R.string.settings_nav_icon_anim_desc),
+                        enabled = settings.navIconAnim,
+                        onToggle = { settings.updateNavIconAnim(it) },
+                    )
+                }
+            }
+        }
+
+        item {
+            SettingsSection(title = stringResource(R.string.settings_navbar_layout)) {
+                SettingsCard {
+                    SettingsChoiceRow(
+                        icon = Icons.Rounded.Label,
+                        title = stringResource(R.string.settings_tab_labels),
+                        subtitle = stringResource(R.string.settings_tab_labels_desc),
+                        labels = listOf(
+                            stringResource(R.string.tab_labels_selected),
+                            stringResource(R.string.tab_labels_always),
+                            stringResource(R.string.tab_labels_never),
+                        ),
+                        selectedIndex = NavTabLabels.entries.indexOf(settings.tabLabels).coerceIn(0, 2),
+                        onSelect = { settings.updateTabLabels(NavTabLabels.entries[it]) },
+                    )
+                    SettingsDivider()
+                    SettingsSliderRow(
+                        icon = Icons.Rounded.Dock,
+                        title = stringResource(R.string.settings_nav_size),
+                        subtitle = stringResource(R.string.settings_nav_size_desc),
+                        valueText = "${settings.navSize}%",
+                        value = settings.navSize,
+                        range = 80..130,
+                        onChange = { settings.updateNavSize(it) },
+                        enabled = custom,
+                    )
+                    SettingsDivider()
+                    SettingsSliderRow(
+                        icon = Icons.Rounded.Dock,
+                        title = stringResource(R.string.settings_nav_thickness),
+                        subtitle = stringResource(R.string.settings_nav_thickness_desc),
+                        valueText = "${settings.navThickness} dp",
+                        value = settings.navThickness,
+                        range = 2..18,
+                        onChange = { settings.updateNavThickness(it) },
+                        enabled = custom && settings.navBarType != 0,
+                    )
+                    SettingsDivider()
+                    SettingsSliderRow(
+                        icon = Icons.Rounded.Dock,
+                        title = stringResource(R.string.settings_nav_bottom),
+                        subtitle = stringResource(R.string.settings_nav_bottom_desc),
+                        valueText = "${settings.navBottom} dp",
+                        value = settings.navBottom,
+                        range = 0..80,
+                        onChange = { settings.updateNavBottom(it) },
+                        enabled = custom,
+                    )
+                    SettingsDivider()
+                    SettingsChoiceRow(
+                        icon = Icons.Rounded.Dock,
+                        title = stringResource(R.string.settings_nav_align),
+                        subtitle = stringResource(R.string.settings_nav_align_desc),
+                        labels = listOf(
+                            stringResource(R.string.nav_align_center),
+                            stringResource(R.string.nav_align_start),
+                            stringResource(R.string.nav_align_end),
+                        ),
+                        selectedIndex = settings.navAlign,
+                        onSelect = { settings.updateNavAlign(it) },
+                        enabled = custom && settings.navBarType != 3 && settings.navBarType != 6,
+                    )
+                }
+            }
+        }
+
+        item {
+            SettingsSection(title = stringResource(R.string.settings_navbar_behavior)) {
+                SettingsCard {
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.SwipeDown,
+                        title = stringResource(R.string.settings_bar_hides_on_scroll),
+                        subtitle = stringResource(R.string.settings_bar_hides_on_scroll_desc),
+                        enabled = settings.barHidesOnScroll,
+                        onToggle = { settings.updateBarHidesOnScroll(it) },
+                        available = custom,
                     )
                 }
             }

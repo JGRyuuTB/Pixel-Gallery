@@ -62,7 +62,7 @@ fun SearchField(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .glassLook(RoundedCornerShape(28.dp), tint = MaterialTheme.colorScheme.surfaceContainerHigh, tintAlpha = 0.9f)
             .heightIn(min = 56.dp)
             .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

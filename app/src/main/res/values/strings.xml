@@ -434,6 +434,23 @@
     <string name="nav_type_outline">Outline</string>
     <string name="nav_type_fade">Fade</string>
     <string name="nav_type_dark">Dark glass</string>
+    <string name="nav_type_neon">Neon</string>
+    <string name="settings_navbar_design">Design</string>
+    <string name="settings_navbar_layout">Size and position</string>
+    <string name="settings_navbar_behavior">Behavior</string>
+    <string name="si_hub_navbar">Navigation bar design, position, size, thickness, labels, and scroll behavior.</string>
+    <string name="settings_navbar_link_desc">Design, position, size, labels and scroll behavior</string>
+    <string name="settings_nav_thickness">Bar thickness</string>
+    <string name="settings_nav_thickness_desc">How tall the bar is (does not apply to the Classic type)</string>
+    <string name="settings_nav_bottom">Distance from the bottom</string>
+    <string name="settings_nav_bottom_desc">Space between the bar and the bottom edge of the screen</string>
+    <string name="settings_nav_align">Bar position</string>
+    <string name="settings_nav_align_desc">Where the bar sits horizontally (Docked and Fade always use the full width)</string>
+    <string name="nav_align_center">Center</string>
+    <string name="nav_align_start">Left</string>
+    <string name="nav_align_end">Right</string>
+    <string name="settings_ui_glass">Liquid Glass interface</string>
+    <string name="settings_ui_glass_desc">Buttons, search bar, filters and cards get a glass look with highlights and press animations</string>
     <string name="settings_player_glass">Player blur</string>
     <string name="settings_player_glass_desc">Progress and button bars are glass that blurs the video behind them (needs blur on, Android 12+)</string>
 </resources>

@@ -100,15 +100,27 @@ class AppSettings(context: Context) {
         private set
     var navIconAnim by mutableStateOf(prefs.getBoolean("navIconAnim", true))
         private set
-    /** Tipo de barra: 0 clásica, 1 cristal líquido, 2 escarcha, 3 anclada, 4 tonal, 5 contorno, 6 degradado, 7 cristal oscuro */
+    /** Grosor de la barra (relleno vertical, dp) */
+    var navThickness by mutableIntStateOf(prefs.getInt("navThickness", 8).coerceIn(2, 18))
+        private set
+    /** Separación de la barra con el borde inferior (dp) */
+    var navBottom by mutableIntStateOf(prefs.getInt("navBottom", 20).coerceIn(0, 80))
+        private set
+    /** Posición horizontal: 0 centro, 1 izquierda, 2 derecha */
+    var navAlign by mutableIntStateOf(prefs.getInt("navAlign", 0).coerceIn(0, 2))
+        private set
+    /** Aspecto Liquid Glass en botones, buscador, filtros y tarjetas */
+    var uiGlass by mutableStateOf(prefs.getBoolean("uiGlass", true))
+        private set
+    /** Tipo de barra: 0 clásica, 1 cristal líquido, 2 escarcha, 3 anclada, 4 tonal, 5 contorno, 6 degradado, 7 cristal oscuro, 8 neón */
     var navBarType by mutableIntStateOf(
-        if (prefs.contains("navBarType")) prefs.getInt("navBarType", 1).coerceIn(0, 7)
+        if (prefs.contains("navBarType")) prefs.getInt("navBarType", 1).coerceIn(0, 8)
         else if (prefs.getBoolean("navGlass", true)) 1 else 0,
     )
         private set
 
     // Glass backdrop (used in Viewer chrome / optional glass panels)
-    var blur by mutableIntStateOf(prefs.getInt("blur", 7).coerceIn(0, 7))
+    var blur by mutableIntStateOf(prefs.getInt("blur", 7).coerceIn(0, 8))
         private set
     var liquidGlass by mutableStateOf(prefs.getBoolean("liquidGlass", true))
         private set
@@ -247,8 +259,28 @@ class AppSettings(context: Context) {
         prefs.edit().putInt("navSize", navSize).apply()
     }
 
+    fun updateNavThickness(value: Int) {
+        navThickness = value.coerceIn(2, 18)
+        prefs.edit().putInt("navThickness", navThickness).apply()
+    }
+
+    fun updateNavBottom(value: Int) {
+        navBottom = value.coerceIn(0, 80)
+        prefs.edit().putInt("navBottom", navBottom).apply()
+    }
+
+    fun updateNavAlign(value: Int) {
+        navAlign = value.coerceIn(0, 2)
+        prefs.edit().putInt("navAlign", navAlign).apply()
+    }
+
+    fun updateUiGlass(value: Boolean) {
+        uiGlass = value
+        prefs.edit().putBoolean("uiGlass", value).apply()
+    }
+
     fun updateNavBarType(value: Int) {
-        navBarType = value.coerceIn(0, 7)
+        navBarType = value.coerceIn(0, 8)
         prefs.edit().putInt("navBarType", navBarType).apply()
     }
 
@@ -263,7 +295,7 @@ class AppSettings(context: Context) {
     }
 
     fun updateBlur(value: Int) {
-        blur = value.coerceIn(0, 7)
+        blur = value.coerceIn(0, 8)
         prefs.edit().putInt("blur", blur).apply()
     }
 

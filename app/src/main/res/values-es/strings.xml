@@ -434,6 +434,23 @@
     <string name="nav_type_outline">Contorno</string>
     <string name="nav_type_fade">Degradado</string>
     <string name="nav_type_dark">Cristal oscuro</string>
+    <string name="nav_type_neon">Neón</string>
+    <string name="settings_navbar_design">Diseño</string>
+    <string name="settings_navbar_layout">Tamaño y posición</string>
+    <string name="settings_navbar_behavior">Comportamiento</string>
+    <string name="si_hub_navbar">Diseño de la barra de navegación, posición, tamaño, grosor, textos y comportamiento al desplazar.</string>
+    <string name="settings_navbar_link_desc">Diseño, posición, tamaño, textos y comportamiento al desplazar</string>
+    <string name="settings_nav_thickness">Grosor de la barra</string>
+    <string name="settings_nav_thickness_desc">Qué tan alta es la barra (no aplica al tipo Clásica)</string>
+    <string name="settings_nav_bottom">Distancia al borde inferior</string>
+    <string name="settings_nav_bottom_desc">Espacio entre la barra y el borde inferior de la pantalla</string>
+    <string name="settings_nav_align">Posición de la barra</string>
+    <string name="settings_nav_align_desc">Dónde se coloca la barra en horizontal (Anclada y Degradado siempre usan todo el ancho)</string>
+    <string name="nav_align_center">Centro</string>
+    <string name="nav_align_start">Izquierda</string>
+    <string name="nav_align_end">Derecha</string>
+    <string name="settings_ui_glass">Interfaz Liquid Glass</string>
+    <string name="settings_ui_glass_desc">Los botones, el buscador, los filtros y las tarjetas tienen aspecto de cristal con reflejos y animación al pulsar</string>
     <string name="settings_player_glass">Desenfoque del reproductor</string>
     <string name="settings_player_glass_desc">Las barras de progreso y de botones son un cristal que desenfoca el vídeo de detrás (requiere desenfoque activado, Android 12+)</string>
 </resources>

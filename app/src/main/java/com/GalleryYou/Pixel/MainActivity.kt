@@ -11,6 +11,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.LinearEasing
+import com.GalleryYou.Pixel.ui.components.LocalUiGlass
 import com.GalleryYou.Pixel.ui.home.MoveSheet
 import android.Manifest
 import android.app.Activity
@@ -280,6 +286,7 @@ fun GaleriaApp(settings: AppSettings) {
         LocalGalleryLoader provides imageLoader,
         LocalAnimations provides settings.animations,
         LocalHapticsLevel provides settings.hapticsLevel,
+        LocalUiGlass provides settings.uiGlass,
     ) {
         val openAppSettings = {
             context.startActivity(
@@ -565,7 +572,8 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
     val navBottomReserve = when {
         useRail -> 16.dp
         settings.nonExpressiveNavigationBar -> NON_EXPRESSIVE_NAV_BAR_RESERVE
-        else -> EXPRESSIVE_NAV_BAR_RESERVE + 48.dp * (settings.navSize / 100f - 1f)
+        else -> EXPRESSIVE_NAV_BAR_RESERVE + 48.dp * (settings.navSize / 100f - 1f) +
+            (settings.navBottom - 20).dp + (settings.navThickness - 8).dp * 2
     }
 
     val photosGridState = rememberLazyGridState()
@@ -615,21 +623,22 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
 
     // Liquid Glass (estilo MeeTube): la barra flotante es un cristal que desenfoca y refracta el contenido de detrás
     val canGlass = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.blur > 0
-    // 0 clásica, 1 cristal, 2 escarcha, 3 anclada, 4 tonal, 5 contorno, 6 degradado, 7 cristal oscuro
+    // 0 clásica, 1 cristal, 2 escarcha, 3 anclada, 4 tonal, 5 contorno, 6 degradado, 7 cristal oscuro, 8 neón
     val navType = if (settings.nonExpressiveNavigationBar || useRail ||
-        (settings.navBarType in listOf(1, 2, 3, 7) && !canGlass)
+        (settings.navBarType in listOf(1, 2, 3, 7, 8) && !canGlass)
     ) 0 else settings.navBarType
     val glassBar = navType != 0
-    val blurBar = navType in listOf(1, 2, 3, 7)
+    val blurBar = navType in listOf(1, 2, 3, 7, 8)
     val navBackdrop = rememberBackdropState(settings)
     if (!blurBar) navBackdrop.level = 0
     val navGlassScheme = MaterialTheme.colorScheme
     val glassFg = contentOnGlass(
         navBackdrop.glassLuma(navGlassScheme.background.luminance(), navGlassScheme.surfaceContainer.luminance()),
     )
+    val navDark = navGlassScheme.background.luminance() < 0.5f
     val navFg: Color? = when (navType) {
-        1, 2, 3 -> glassFg.copy(alpha = 0.82f)
-        7 -> Color.White.copy(alpha = 0.88f)
+        1, 2, 3 -> if (navDark) Color.White.copy(alpha = 0.92f) else Color.Black.copy(alpha = 0.82f)
+        7, 8 -> Color.White.copy(alpha = 0.92f)
         else -> null
     }
     val glassDensity = LocalDensity.current
@@ -822,7 +831,21 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                     ) { it },
                                 exit = fadeOut(tween(160)) + scaleOut(targetScale = 0.85f) +
                                     androidx.compose.animation.slideOutVertically(tween(200)) { it / 2 },
-                                modifier = Modifier.align(Alignment.BottomCenter),
+                                modifier = Modifier
+                                    .align(
+                                        if (navType == 3 || navType == 6) {
+                                            Alignment.BottomCenter
+                                        } else {
+                                            when (settings.navAlign) {
+                                                1 -> Alignment.BottomStart
+                                                2 -> Alignment.BottomEnd
+                                                else -> Alignment.BottomCenter
+                                            }
+                                        },
+                                    )
+                                    .then(
+                                        if (settings.navAlign != 0 && navType != 3 && navType != 6) Modifier.padding(horizontal = 16.dp) else Modifier,
+                                    ),
                             ) {
                                 val navItems: @Composable RowScope.() -> Unit = {
                                         navTabs.forEach { item ->
@@ -939,18 +962,52 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                     val wide = docked || navType == 6
                                     val navCorner = if (docked) 28.dp else 24.dp * (settings.navSize / 100f) + 8.dp
                                     val barShape = RoundedCornerShape(navCorner)
+                                    val scrimShape = if (docked) RoundedCornerShape(topStart = navCorner, topEnd = navCorner) else barShape
+                                    // Velo suave para que los iconos se lean aunque detrás haya una foto clara u oscura
+                                    val navScrim = when (navType) {
+                                        1, 2, 3 -> if (navDark) Color.Black.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.30f)
+                                        else -> Color.Transparent
+                                    }
+                                    val neonShift = if (navType == 8) {
+                                        rememberInfiniteTransition(label = "neon").animateFloat(
+                                            initialValue = 0f,
+                                            targetValue = 1f,
+                                            animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Reverse),
+                                            label = "neonShift",
+                                        ).value
+                                    } else {
+                                        0f
+                                    }
                                     val container: Modifier = when (navType) {
-                                        1, 2, 3, 7 -> Modifier.glassSurface(
-                                            state = navBackdrop,
-                                            tint = if (navType == 7) Color.Black.copy(alpha = 0.55f)
-                                            else navGlassScheme.surfaceContainer.copy(alpha = if (navType == 2) 0.45f else 0.62f),
-                                            fallback = navGlassScheme.surfaceContainer,
-                                            corner = navCorner,
-                                            extendBottom = docked,
-                                            refract = navType == 1 || navType == 7,
-                                            frost = if (navType == 2) 0.12f else 0f,
-                                            flat = navType == 2,
-                                        )
+                                        1, 2, 3, 7, 8 -> Modifier
+                                            .glassSurface(
+                                                state = navBackdrop,
+                                                tint = if (navType == 7 || navType == 8) Color.Black.copy(alpha = 0.55f)
+                                                else navGlassScheme.surfaceContainer.copy(alpha = if (navType == 2) 0.45f else 0.62f),
+                                                fallback = navGlassScheme.surfaceContainer,
+                                                corner = navCorner,
+                                                extendBottom = docked,
+                                                refract = navType == 1 || navType == 7 || navType == 8,
+                                                frost = if (navType == 2) 0.12f else 0f,
+                                                flat = navType == 2,
+                                            )
+                                            .background(navScrim, scrimShape)
+                                            .then(
+                                                if (navType == 8) {
+                                                    Modifier.border(
+                                                        1.8.dp,
+                                                        Brush.linearGradient(
+                                                            listOf(
+                                                                androidx.compose.ui.graphics.lerp(navGlassScheme.primary, navGlassScheme.tertiary, neonShift),
+                                                                androidx.compose.ui.graphics.lerp(navGlassScheme.tertiary, navGlassScheme.primary, neonShift),
+                                                            ),
+                                                        ),
+                                                        barShape,
+                                                    )
+                                                } else {
+                                                    Modifier
+                                                },
+                                            )
                                         4 -> Modifier
                                             .shadow(6.dp, barShape)
                                             .background(navGlassScheme.surfaceContainerHighest, barShape)
@@ -970,7 +1027,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                         modifier = Modifier
                                             .then(
                                                 if (wide) Modifier.fillMaxWidth()
-                                                else Modifier.navigationBarsPadding().padding(bottom = 20.dp),
+                                                else Modifier.navigationBarsPadding().padding(bottom = settings.navBottom.dp),
                                             )
                                             .graphicsLayer {
                                                 val hide = if (settings.barHidesOnScroll && tab <= 2) glassBarHide.floatValue else 0f
@@ -980,8 +1037,8 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                             .navBarScrub(navScrub)
                                             .then(container)
                                             .then(
-                                                if (wide) Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)
-                                                else Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                                                if (wide) Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = settings.navThickness.dp)
+                                                else Modifier.padding(horizontal = 8.dp, vertical = settings.navThickness.dp),
                                             ),
                                         horizontalArrangement = if (wide) Arrangement.SpaceEvenly else Arrangement.spacedBy(4.dp),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -993,7 +1050,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                         scrollBehavior = if (settings.barHidesOnScroll) floatingToolbarScrollBehavior else null,
                                         modifier = Modifier
                                             .navigationBarsPadding()
-                                            .padding(bottom = 20.dp)
+                                            .padding(bottom = settings.navBottom.dp)
                                             .navBarScrub(navScrub),
                                         content = navItems,
                                     )
