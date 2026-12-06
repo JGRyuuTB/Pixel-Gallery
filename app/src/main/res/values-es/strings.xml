@@ -451,6 +451,11 @@
     <string name="nav_align_end">Derecha</string>
     <string name="settings_ui_glass">Interfaz Liquid Glass</string>
     <string name="settings_ui_glass_desc">Los botones, el buscador, los filtros y las tarjetas tienen aspecto de cristal con reflejos y animación al pulsar</string>
+    <string name="settings_player_buttons">Botones del reproductor</string>
+    <string name="settings_player_buttons_desc">Elige el aspecto de play, adelantar, velocidad, pantalla completa y silencio. Material 3 usa formas expresivas que cambian, como el indicador de carga</string>
+    <string name="player_buttons_m3">Material 3</string>
+    <string name="player_buttons_glass">Cristal</string>
+    <string name="player_buttons_classic">Clásico</string>
     <string name="settings_player_glass">Desenfoque del reproductor</string>
     <string name="settings_player_glass_desc">Las barras de progreso y de botones son un cristal que desenfoca el vídeo de detrás (requiere desenfoque activado, Android 12+)</string>
 </resources>

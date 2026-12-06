@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 1.26.0
+
+- 🔷 **Botones del reproductor con formas de Material 3 Expressive**, las mismas del indicador de carga: el botón de play es una galleta de 9 lados que se transforma (morph) en un cuadrado redondeado al pausar y en un sol al terminar; adelantar y retroceder son galletas de 6 lados; pantalla completa y silencio también cambian de forma al activarse. Todos pasan a círculo con rebote al pulsarlos.
+- 🎛️ **Tipo de botones a elegir** en Ajustes → Reproductor → *Botones del reproductor*: **Material 3** (por defecto), **Cristal** (los botones de Liquid Glass) o **Clásico** (los redondos tonales de antes).
+
 ## 1.25.0
 
 - 🎬 **El vídeo queda centrado entre los botones de arriba y los controles**: ya no se monta sobre la barra de progreso ni toca los botones superiores. Al ocultar los controles, el vídeo vuelve a ocupar toda la pantalla con una animación suave.

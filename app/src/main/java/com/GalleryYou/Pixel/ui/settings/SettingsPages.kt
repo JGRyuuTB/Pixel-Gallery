@@ -368,6 +368,19 @@ internal fun PlayerSettingsPage(
                         onToggle = { settings.updatePlayerGlass(it) },
                         available = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && settings.blur > 0,
                     )
+                    SettingsDivider()
+                    SettingsChoiceRow(
+                        icon = Icons.Rounded.Palette,
+                        title = stringResource(R.string.settings_player_buttons),
+                        subtitle = stringResource(R.string.settings_player_buttons_desc),
+                        labels = listOf(
+                            stringResource(R.string.player_buttons_m3),
+                            stringResource(R.string.player_buttons_glass),
+                            stringResource(R.string.player_buttons_classic),
+                        ),
+                        selectedIndex = settings.playerButtons,
+                        onSelect = { settings.updatePlayerButtons(it) },
+                    )
                 }
             }
         }

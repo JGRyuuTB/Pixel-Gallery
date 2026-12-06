@@ -451,6 +451,11 @@
     <string name="nav_align_end">Right</string>
     <string name="settings_ui_glass">Liquid Glass interface</string>
     <string name="settings_ui_glass_desc">Buttons, search bar, filters and cards get a glass look with highlights and press animations</string>
+    <string name="settings_player_buttons">Player buttons</string>
+    <string name="settings_player_buttons_desc">Pick the look of play, skip, speed, fullscreen and mute. Material 3 uses expressive shapes that morph, like the loading indicator</string>
+    <string name="player_buttons_m3">Material 3</string>
+    <string name="player_buttons_glass">Glass</string>
+    <string name="player_buttons_classic">Classic</string>
     <string name="settings_player_glass">Player blur</string>
     <string name="settings_player_glass_desc">Progress and button bars are glass that blurs the video behind them (needs blur on, Android 12+)</string>
 </resources>

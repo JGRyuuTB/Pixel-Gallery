@@ -14,7 +14,9 @@ import com.GalleryYou.Pixel.data.rememberIsAnimated
 import com.GalleryYou.Pixel.data.thumbRequest
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.snap
+import com.GalleryYou.Pixel.ui.components.BtnShape
 import com.GalleryYou.Pixel.ui.components.LocalUiGlass
+import com.GalleryYou.Pixel.ui.components.ShapeButton
 import com.GalleryYou.Pixel.ui.components.glassLook
 import com.GalleryYou.Pixel.ui.components.glassPress
 import kotlin.math.absoluteValue
@@ -1381,12 +1383,12 @@ internal fun PlayerPanels(
                                 }
                                 Text(speedLabel(speed), style = MaterialTheme.typography.labelLarge.scaled(s))
                             }
-                            if (LocalUiGlass.current) {
+                            if (settings.playerButtons == 1) {
                                 Row(
                                     Modifier
                                         .height(36.dp * s)
                                         .glassPress()
-                                        .glassLook(CircleShape, tint = Color.White, tintAlpha = 0.14f)
+                                        .glassLook(CircleShape, tint = Color.White, tintAlpha = 0.14f, enabled = true)
                                         .clip(CircleShape)
                                         .clickable { speedMenu = true }
                                         .padding(horizontal = if (narrow) 10.dp else 14.dp),
@@ -1423,7 +1425,7 @@ internal fun PlayerPanels(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(if (narrow) 4.dp else 10.dp),
                         ) {
-                            BouncyTonalButton(onClick = onRewind, size = 44.dp * s, animations = settings.animations) {
+                            BouncyTonalButton(onClick = onRewind, size = 44.dp * s, animations = settings.animations, style = settings.playerButtons) {
                                 Icon(
                                     AppIcons.Replay5,
                                     contentDescription = stringResource(R.string.cd_rewind_5),
@@ -1435,9 +1437,10 @@ internal fun PlayerPanels(
                                 ended = ended,
                                 animations = settings.animations,
                                 scale = s,
+                                style = settings.playerButtons,
                                 onClick = onTogglePlay,
                             )
-                            BouncyTonalButton(onClick = onForward, size = 44.dp * s, animations = settings.animations) {
+                            BouncyTonalButton(onClick = onForward, size = 44.dp * s, animations = settings.animations, style = settings.playerButtons) {
                                 Icon(
                                     AppIcons.Forward5,
                                     contentDescription = stringResource(R.string.cd_forward_5),
@@ -1451,7 +1454,35 @@ internal fun PlayerPanels(
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            if (LocalUiGlass.current) {
+                            if (settings.playerButtons == 0) {
+                                ShapeButton(
+                                    onClick = onFill,
+                                    size = 40.dp * s,
+                                    shape = if (fillScreen) BtnShape.Clover4 else BtnShape.Square,
+                                    pressedShape = BtnShape.Circle,
+                                    containerColor = if (fillScreen) scheme.secondaryContainer else scheme.surfaceContainerHighest,
+                                    contentColor = if (fillScreen) scheme.onSecondaryContainer else scheme.onSurface,
+                                    animations = settings.animations,
+                                ) {
+                                    Icon(AppIcons.Frame, contentDescription = null, modifier = Modifier.size(22.dp * s))
+                                }
+                                Spacer(Modifier.width(6.dp))
+                                ShapeButton(
+                                    onClick = onMute,
+                                    size = 40.dp * s,
+                                    shape = if (muted) BtnShape.SoftBurst else BtnShape.Circle,
+                                    pressedShape = BtnShape.Cookie6,
+                                    containerColor = if (muted) scheme.errorContainer else scheme.surfaceContainerHighest,
+                                    contentColor = if (muted) scheme.onErrorContainer else scheme.onSurface,
+                                    animations = settings.animations,
+                                ) {
+                                    Icon(
+                                        if (muted) AppIcons.VolumeOff else AppIcons.VolumeUp,
+                                        contentDescription = stringResource(if (muted) R.string.cd_unmute else R.string.cd_mute),
+                                        modifier = Modifier.size(22.dp * s),
+                                    )
+                                }
+                            } else if (settings.playerButtons == 1) {
                                 GlassToggleButton(checked = fillScreen, onToggle = onFill, size = 40.dp * s, checkedTint = scheme.secondary) {
                                     Icon(AppIcons.Frame, contentDescription = null, modifier = Modifier.size(22.dp * s))
                                 }
@@ -1505,6 +1536,7 @@ private fun BouncyTonalButton(
     onClick: () -> Unit,
     size: Dp,
     animations: Boolean,
+    style: Int,
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -1514,7 +1546,19 @@ private fun BouncyTonalButton(
         animationSpec = spring(dampingRatio = 0.4f, stiffness = 650f),
         label = "tonalPress",
     )
-    if (LocalUiGlass.current) {
+    if (style == 0) {
+        val scheme = MaterialTheme.colorScheme
+        ShapeButton(
+            onClick = onClick,
+            size = size,
+            shape = BtnShape.Cookie6,
+            pressedShape = BtnShape.Circle,
+            containerColor = scheme.secondaryContainer,
+            contentColor = scheme.onSecondaryContainer,
+            animations = animations,
+            content = content,
+        )
+    } else if (style == 1) {
         Box(
             modifier = Modifier
                 .size(size)
@@ -1522,7 +1566,7 @@ private fun BouncyTonalButton(
                     scaleX = sc
                     scaleY = sc
                 }
-                .glassLook(CircleShape, tint = Color.White, tintAlpha = if (pressed) 0.26f else 0.14f)
+                .glassLook(CircleShape, tint = Color.White, tintAlpha = if (pressed) 0.26f else 0.14f, enabled = true)
                 .clip(CircleShape)
                 .clickable(interactionSource = interaction, indication = null, onClick = onClick),
             contentAlignment = Alignment.Center,
@@ -1568,6 +1612,7 @@ private fun GlassToggleButton(
                 CircleShape,
                 tint = if (checked) checkedTint else Color.White,
                 tintAlpha = if (checked) 0.55f else 0.10f,
+                enabled = true,
             )
             .clip(CircleShape)
             .clickable(interactionSource = interaction, indication = null, onClick = onToggle),
@@ -1690,6 +1735,7 @@ private fun PlayPauseButton(
     ended: Boolean,
     animations: Boolean,
     scale: Float = 1f,
+    style: Int = 0,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -1733,7 +1779,23 @@ private fun PlayPauseButton(
             )
         }
     }
-    if (LocalUiGlass.current) {
+    if (style == 0) {
+        val scheme = MaterialTheme.colorScheme
+        // Como el indicador de carga: la forma cambia entre reproducir, pausar y repetir
+        ShapeButton(
+            onClick = onClick,
+            size = 60.dp * scale,
+            shape = when (state) {
+                1 -> BtnShape.Square
+                2 -> BtnShape.Sunny
+                else -> BtnShape.Cookie9
+            },
+            pressedShape = BtnShape.Circle,
+            containerColor = scheme.primary,
+            contentColor = scheme.onPrimary,
+            animations = animations,
+        ) { iconContent() }
+    } else if (style == 1) {
         val scheme = MaterialTheme.colorScheme
         val shape = RoundedCornerShape(corner)
         Box(
@@ -1753,7 +1815,7 @@ private fun PlayPauseButton(
                         radius = size.minDimension * 0.85f,
                     )
                 }
-                .glassLook(shape, tint = scheme.primary, tintAlpha = 1f)
+                .glassLook(shape, tint = scheme.primary, tintAlpha = 1f, enabled = true)
                 .clip(shape)
                 .clickable(interactionSource = interaction, indication = null, onClick = onClick),
             contentAlignment = Alignment.Center,

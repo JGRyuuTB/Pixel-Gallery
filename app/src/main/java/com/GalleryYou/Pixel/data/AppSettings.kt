@@ -109,6 +109,9 @@ class AppSettings(context: Context) {
     /** Posición horizontal: 0 centro, 1 izquierda, 2 derecha */
     var navAlign by mutableIntStateOf(prefs.getInt("navAlign", 0).coerceIn(0, 2))
         private set
+    /** Botones del reproductor: 0 Material 3 (formas que cambian), 1 cristal, 2 clásico */
+    var playerButtons by mutableIntStateOf(prefs.getInt("playerButtons", 0).coerceIn(0, 2))
+        private set
     /** Aspecto Liquid Glass en botones, buscador, filtros y tarjetas */
     var uiGlass by mutableStateOf(prefs.getBoolean("uiGlass", true))
         private set
@@ -277,6 +280,11 @@ class AppSettings(context: Context) {
     fun updateUiGlass(value: Boolean) {
         uiGlass = value
         prefs.edit().putBoolean("uiGlass", value).apply()
+    }
+
+    fun updatePlayerButtons(value: Int) {
+        playerButtons = value.coerceIn(0, 2)
+        prefs.edit().putInt("playerButtons", playerButtons).apply()
     }
 
     fun updateNavBarType(value: Int) {
