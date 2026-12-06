@@ -11,19 +11,26 @@ import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.BorderStyle
 import androidx.compose.material.icons.rounded.Brightness4
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Dock
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Height
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Label
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhotoAlbum
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.SpaceBar
 import androidx.compose.material.icons.rounded.SwipeDown
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
@@ -189,6 +196,16 @@ internal fun CustomizationSettingsPage(
                         onToggle = { settings.updateUiGlass(it) },
                     )
                     SettingsDivider()
+                    SettingsSliderRow(
+                        icon = Icons.Rounded.Opacity,
+                        title = stringResource(R.string.settings_glass_strength),
+                        subtitle = stringResource(R.string.settings_glass_strength_desc),
+                        valueText = "${settings.glassStrength}%",
+                        value = settings.glassStrength,
+                        range = 40..150,
+                        onChange = { settings.updateGlassStrength(it) },
+                    )
+                    SettingsDivider()
                     SettingsToggleRow(
                         icon = Icons.Rounded.Wallpaper,
                         title = stringResource(R.string.settings_ambient_bg),
@@ -312,6 +329,41 @@ internal fun GalleryLayoutSettingsPage(
                 }
             }
         }
+
+        item {
+            SettingsSection(title = stringResource(R.string.settings_section_home)) {
+                SettingsCard {
+                    SettingsChoiceRow(
+                        icon = Icons.Rounded.Home,
+                        title = stringResource(R.string.settings_start_tab),
+                        subtitle = stringResource(R.string.settings_start_tab_desc),
+                        labels = listOf(
+                            stringResource(R.string.nav_photos),
+                            stringResource(R.string.nav_albums),
+                            stringResource(R.string.nav_trash),
+                        ),
+                        selectedIndex = settings.startTab,
+                        onSelect = { settings.updateStartTab(it) },
+                    )
+                    SettingsDivider()
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.FilterList,
+                        title = stringResource(R.string.settings_show_filters),
+                        subtitle = stringResource(R.string.settings_show_filters_desc),
+                        enabled = settings.showFilters,
+                        onToggle = { settings.updateShowFilters(it) },
+                    )
+                    SettingsDivider()
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.Timer,
+                        title = stringResource(R.string.settings_show_duration),
+                        subtitle = stringResource(R.string.settings_show_duration_desc),
+                        enabled = settings.showDuration,
+                        onToggle = { settings.updateShowDuration(it) },
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -333,6 +385,23 @@ internal fun PlayerSettingsPage(
                         subtitle = stringResource(R.string.settings_autoplay_desc),
                         enabled = settings.autoplay,
                         onToggle = { settings.updateAutoplay(it) },
+                    )
+                    SettingsDivider()
+                    SettingsChoiceRow(
+                        icon = Icons.Rounded.FastForward,
+                        title = stringResource(R.string.settings_skip_seconds),
+                        subtitle = stringResource(R.string.settings_skip_seconds_desc),
+                        labels = listOf("5 s", "10 s", "15 s", "30 s"),
+                        selectedIndex = listOf(5, 10, 15, 30).indexOf(settings.skipSeconds).coerceAtLeast(0),
+                        onSelect = { settings.updateSkipSeconds(listOf(5, 10, 15, 30)[it]) },
+                    )
+                    SettingsDivider()
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.Repeat,
+                        title = stringResource(R.string.settings_loop_video),
+                        subtitle = stringResource(R.string.settings_loop_video_desc),
+                        enabled = settings.loopVideo,
+                        onToggle = { settings.updateLoopVideo(it) },
                     )
                     SettingsDivider()
                     SettingsChoiceRow(
@@ -380,6 +449,16 @@ internal fun PlayerSettingsPage(
                         ),
                         selectedIndex = settings.playerButtons,
                         onSelect = { settings.updatePlayerButtons(it) },
+                    )
+                    SettingsDivider()
+                    SettingsSliderRow(
+                        icon = Icons.Rounded.RoundedCorner,
+                        title = stringResource(R.string.settings_video_corner),
+                        subtitle = stringResource(R.string.settings_video_corner_desc),
+                        valueText = "${settings.videoCorner} dp",
+                        value = settings.videoCorner,
+                        range = 0..40,
+                        onChange = { settings.updateVideoCorner(it) },
                     )
                 }
             }
@@ -659,6 +738,14 @@ internal fun NavBarSettingsPage(
                         enabled = settings.barHidesOnScroll,
                         onToggle = { settings.updateBarHidesOnScroll(it) },
                         available = custom,
+                    )
+                    SettingsDivider()
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.Delete,
+                        title = stringResource(R.string.settings_trash_badge),
+                        subtitle = stringResource(R.string.settings_trash_badge_desc),
+                        enabled = settings.showTrashBadge,
+                        onToggle = { settings.updateShowTrashBadge(it) },
                     )
                 }
             }

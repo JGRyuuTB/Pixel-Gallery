@@ -107,6 +107,7 @@ import com.GalleryYou.Pixel.popIn
 import com.GalleryYou.Pixel.popOut
 import com.GalleryYou.Pixel.ui.components.AmbientBackground
 import com.GalleryYou.Pixel.ui.components.EmptyState
+import com.GalleryYou.Pixel.ui.components.LocalShowDuration
 import com.GalleryYou.Pixel.ui.components.LocalUiGlass
 import com.GalleryYou.Pixel.ui.components.SearchEmptyState
 import com.GalleryYou.Pixel.ui.components.SearchField
@@ -139,6 +140,7 @@ internal fun greetingText(): String {
 @Composable
 internal fun PhotosHomeHeader(
     showGreeting: Boolean,
+    showFilters: Boolean = true,
     itemCount: Int,
     filterMode: Int,
     onFilterChange: (Int) -> Unit,
@@ -222,14 +224,16 @@ internal fun PhotosHomeHeader(
             Triple(1, stringResource(R.string.filter_photos), Icons.Rounded.Image),
             Triple(2, stringResource(R.string.filter_videos), Icons.Rounded.Videocam),
         )
-        FloatingFilterBar(
-            filters = filters,
-            selected = filterMode,
-            onSelect = {
-                haptics.tick()
-                onFilterChange(it)
-            },
-        )
+        if (showFilters) {
+            FloatingFilterBar(
+                filters = filters,
+                selected = filterMode,
+                onSelect = {
+                    haptics.tick()
+                    onFilterChange(it)
+                },
+            )
+        }
     }
 }
 
@@ -580,11 +584,13 @@ fun MediaThumb(
                         modifier = Modifier.size(14.dp),
                         tint = Color.White,
                     )
-                    Text(
-                        formatDuration(m.durationMs),
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelSmall,
-                    )
+                    if (LocalShowDuration.current) {
+                        Text(
+                            formatDuration(m.durationMs),
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
                 }
             }
         }

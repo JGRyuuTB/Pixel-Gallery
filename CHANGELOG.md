@@ -1,5 +1,18 @@
 # Registro de cambios
 
+## 1.27.0
+
+Ocho opciones nuevas de personalización:
+
+- ▶️ **Reproductor — Salto de adelantar y retroceder**: 5, 10, 15 o 30 segundos (botones y doble toque en los lados; el icono muestra los segundos).
+- 🔁 **Reproductor — Repetir vídeos en bucle**.
+- 🔲 **Reproductor — Esquinas del vídeo**: de 0 (cuadrado) a 40 dp.
+- 🏠 **Inicio — Pestaña de inicio**: elige si la app abre en Fotos, Álbumes o Papelera.
+- 🔘 **Inicio — Barra de filtros**: muestra u oculta Todo / Fotos / Vídeos.
+- ⏱️ **Inicio — Duración de los vídeos**: escribe o no la duración en las miniaturas (el icono de play se queda).
+- 💎 **Interfaz — Intensidad del cristal** (40–150 %): qué tan opaco se ve el cristal de la barra, el reproductor y los botones.
+- 🗑️ **Interfaz — Contador de la papelera**: muestra u oculta el número sobre el icono.
+
 ## 1.26.0
 
 - 🔷 **Botones del reproductor con formas de Material 3 Expressive**, las mismas del indicador de carga: el botón de play es una galleta de 9 lados que se transforma (morph) en un cuadrado redondeado al pausar y en un sol al terminar; adelantar y retroceder son galletas de 6 lados; pantalla completa y silencio también cambian de forma al activarse. Todos pasan a círculo con rebote al pulsarlos.

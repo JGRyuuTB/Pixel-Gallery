@@ -66,9 +66,11 @@ fun Modifier.glassLook(
     enabled: Boolean = LocalUiGlass.current,
 ): Modifier {
     if (!enabled) return this.background(fallback, shape)
+    val strength = LocalGlassStrength.current
+    val fillAlpha = if (tintAlpha >= 0.9f) tintAlpha else (tintAlpha * strength).coerceIn(0f, 0.9f)
     return this.drawWithContent {
         val outline = shape.createOutline(size, layoutDirection, this)
-        drawOutline(outline, tint.copy(alpha = tintAlpha))
+        drawOutline(outline, tint.copy(alpha = fillAlpha))
         drawContent()
         drawGlassHighlights(outline, size.width, size.height)
     }

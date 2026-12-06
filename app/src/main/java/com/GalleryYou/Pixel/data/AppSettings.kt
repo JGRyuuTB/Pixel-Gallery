@@ -109,6 +109,30 @@ class AppSettings(context: Context) {
     /** Posición horizontal: 0 centro, 1 izquierda, 2 derecha */
     var navAlign by mutableIntStateOf(prefs.getInt("navAlign", 0).coerceIn(0, 2))
         private set
+    /** Segundos que saltan los botones de adelantar/retroceder y el doble toque (5, 10, 15 o 30) */
+    var skipSeconds by mutableIntStateOf(prefs.getInt("skipSeconds", 5).let { if (it in listOf(5, 10, 15, 30)) it else 5 })
+        private set
+    /** Repetir el vídeo en bucle */
+    var loopVideo by mutableStateOf(prefs.getBoolean("loopVideo", false))
+        private set
+    /** Redondeo del marco del vídeo (dp) */
+    var videoCorner by mutableIntStateOf(prefs.getInt("videoCorner", 22).coerceIn(0, 40))
+        private set
+    /** Pestaña que se abre al iniciar: 0 fotos, 1 álbumes, 2 papelera */
+    var startTab by mutableIntStateOf(prefs.getInt("startTab", 0).coerceIn(0, 2))
+        private set
+    /** Barra de filtros Todo / Fotos / Vídeos en la pantalla de inicio */
+    var showFilters by mutableStateOf(prefs.getBoolean("showFilters", true))
+        private set
+    /** Duración escrita en las miniaturas de vídeo */
+    var showDuration by mutableStateOf(prefs.getBoolean("showDuration", true))
+        private set
+    /** Intensidad del cristal en % (40–150) */
+    var glassStrength by mutableIntStateOf(prefs.getInt("glassStrength", 100).coerceIn(40, 150))
+        private set
+    /** Contador de elementos sobre el icono de la papelera */
+    var showTrashBadge by mutableStateOf(prefs.getBoolean("showTrashBadge", true))
+        private set
     /** Botones del reproductor: 0 Material 3 (formas que cambian), 1 cristal, 2 clásico */
     var playerButtons by mutableIntStateOf(prefs.getInt("playerButtons", 0).coerceIn(0, 2))
         private set
@@ -280,6 +304,46 @@ class AppSettings(context: Context) {
     fun updateUiGlass(value: Boolean) {
         uiGlass = value
         prefs.edit().putBoolean("uiGlass", value).apply()
+    }
+
+    fun updateSkipSeconds(value: Int) {
+        skipSeconds = if (value in listOf(5, 10, 15, 30)) value else 5
+        prefs.edit().putInt("skipSeconds", skipSeconds).apply()
+    }
+
+    fun updateLoopVideo(value: Boolean) {
+        loopVideo = value
+        prefs.edit().putBoolean("loopVideo", value).apply()
+    }
+
+    fun updateVideoCorner(value: Int) {
+        videoCorner = value.coerceIn(0, 40)
+        prefs.edit().putInt("videoCorner", videoCorner).apply()
+    }
+
+    fun updateStartTab(value: Int) {
+        startTab = value.coerceIn(0, 2)
+        prefs.edit().putInt("startTab", startTab).apply()
+    }
+
+    fun updateShowFilters(value: Boolean) {
+        showFilters = value
+        prefs.edit().putBoolean("showFilters", value).apply()
+    }
+
+    fun updateShowDuration(value: Boolean) {
+        showDuration = value
+        prefs.edit().putBoolean("showDuration", value).apply()
+    }
+
+    fun updateGlassStrength(value: Int) {
+        glassStrength = value.coerceIn(40, 150)
+        prefs.edit().putInt("glassStrength", glassStrength).apply()
+    }
+
+    fun updateShowTrashBadge(value: Boolean) {
+        showTrashBadge = value
+        prefs.edit().putBoolean("showTrashBadge", value).apply()
     }
 
     fun updatePlayerButtons(value: Int) {

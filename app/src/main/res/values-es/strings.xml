@@ -456,6 +456,23 @@
     <string name="player_buttons_m3">Material 3</string>
     <string name="player_buttons_glass">Cristal</string>
     <string name="player_buttons_classic">Clásico</string>
+    <string name="settings_skip_seconds">Salto de adelantar y retroceder</string>
+    <string name="settings_skip_seconds_desc">Segundos que saltan los botones y el doble toque</string>
+    <string name="settings_loop_video">Repetir vídeos en bucle</string>
+    <string name="settings_loop_video_desc">Reinicia el vídeo solo cuando termina</string>
+    <string name="settings_video_corner">Esquinas del vídeo</string>
+    <string name="settings_video_corner_desc">Redondeo del marco del vídeo en el reproductor (0 = cuadrado)</string>
+    <string name="settings_section_home">Pantalla de inicio</string>
+    <string name="settings_start_tab">Pestaña de inicio</string>
+    <string name="settings_start_tab_desc">La pestaña que se abre al iniciar la app</string>
+    <string name="settings_show_filters">Barra de filtros</string>
+    <string name="settings_show_filters_desc">Muestra la barra Todo / Fotos / Vídeos en la pantalla de inicio</string>
+    <string name="settings_show_duration">Duración de los vídeos</string>
+    <string name="settings_show_duration_desc">Escribe la duración en las miniaturas de vídeo (el icono de play siempre se queda)</string>
+    <string name="settings_glass_strength">Intensidad del cristal</string>
+    <string name="settings_glass_strength_desc">Qué tan opaco se ve el cristal de la barra, el reproductor y los botones</string>
+    <string name="settings_trash_badge">Contador de la papelera</string>
+    <string name="settings_trash_badge_desc">Muestra el número de elementos sobre el icono de la papelera</string>
     <string name="settings_player_glass">Desenfoque del reproductor</string>
     <string name="settings_player_glass_desc">Las barras de progreso y de botones son un cristal que desenfoca el vídeo de detrás (requiere desenfoque activado, Android 12+)</string>
 </resources>

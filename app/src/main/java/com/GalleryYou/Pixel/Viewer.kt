@@ -2,6 +2,7 @@ package com.GalleryYou.Pixel
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.unit.sp
 import com.GalleryYou.Pixel.data.AppSettings
 import com.GalleryYou.Pixel.data.LocalGalleryLoader
 import com.GalleryYou.Pixel.data.MediaFile
@@ -15,6 +16,7 @@ import com.GalleryYou.Pixel.data.thumbRequest
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.snap
 import com.GalleryYou.Pixel.ui.components.BtnShape
+import com.GalleryYou.Pixel.ui.components.LocalGlassStrength
 import com.GalleryYou.Pixel.ui.components.LocalUiGlass
 import com.GalleryYou.Pixel.ui.components.ShapeButton
 import com.GalleryYou.Pixel.ui.components.glassLook
@@ -840,6 +842,7 @@ private fun VideoStage(
     bottomPad: Dp = 0.dp,
     fill: Boolean = false,
     glass: Boolean = false,
+    cornerDp: Dp = 22.dp,
     content: @Composable () -> Unit,
 ) {
     var shown by remember { mutableStateOf(false) }
@@ -877,7 +880,7 @@ private fun VideoStage(
                 width = w,
                 height = h,
                 scale = appear,
-                corner = if (glass && !fill) 22.dp else 0.dp,
+                corner = if (fill) 0.dp else cornerDp,
                 glassRim = glass && !fill,
                 content = content,
             )
@@ -976,6 +979,11 @@ private fun VideoPlayerContent(
     var lastDir by remember { mutableIntStateOf(1) }
     var flashTick by remember { mutableIntStateOf(0) }
 
+    LaunchedEffect(exo, settings.loopVideo) {
+        exo.repeatMode = if (settings.loopVideo) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+    }
+    val skipMs = settings.skipSeconds * 1000L
+
     DisposableEffect(exo) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) {
@@ -1071,6 +1079,7 @@ private fun VideoPlayerContent(
             bottomPad = bottomPad,
             fill = fillScreen,
             glass = settings.playerGlass && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.blur > 0,
+            cornerDp = settings.videoCorner.dp,
         ) {
             // Hasta que ExoPlayer pinta su primer fotograma se ve la miniatura en lugar de un recuadro negro, y luego se funde (adiós al salto gris → negro → vídeo)
             var rendered by remember(m.uri) { mutableStateOf(false) }
@@ -1129,14 +1138,14 @@ private fun VideoPlayerContent(
                             val w = size.width
                             when {
                                 pos.x < w / 3f -> {
-                                    seekBy(-5_000)
+                                    seekBy(-skipMs)
                                     lastDir = -1
                                     flashDir = -1
                                     flashTick++
                                 }
 
                                 pos.x > w * 2f / 3f -> {
-                                    seekBy(5_000)
+                                    seekBy(skipMs)
                                     lastDir = 1
                                     flashDir = 1
                                     flashTick++
@@ -1161,12 +1170,7 @@ private fun VideoPlayerContent(
                 Modifier.size(72.dp).background(Color.Black.copy(alpha = 0.55f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    if (lastDir < 0) AppIcons.Replay5 else AppIcons.Forward5,
-                    contentDescription = null,
-                    modifier = Modifier.size(40.dp),
-                    tint = Color.White,
-                )
+                SkipIcon(forward = lastDir >= 0, seconds = settings.skipSeconds, size = 40.dp, tint = Color.White)
             }
         }
 
@@ -1220,8 +1224,8 @@ private fun VideoPlayerContent(
                     speed = it
                     exo.setPlaybackSpeed(it)
                 },
-                onRewind = { seekBy(-5_000) },
-                onForward = { seekBy(5_000) },
+                onRewind = { seekBy(-skipMs) },
+                onForward = { seekBy(skipMs) },
                 onTogglePlay = { togglePlay() },
                 onFill = { fillScreen = !fillScreen },
                 onMute = {
@@ -1426,11 +1430,7 @@ internal fun PlayerPanels(
                             horizontalArrangement = Arrangement.spacedBy(if (narrow) 4.dp else 10.dp),
                         ) {
                             BouncyTonalButton(onClick = onRewind, size = 44.dp * s, animations = settings.animations, style = settings.playerButtons) {
-                                Icon(
-                                    AppIcons.Replay5,
-                                    contentDescription = stringResource(R.string.cd_rewind_5),
-                                    modifier = Modifier.size(22.dp * s),
-                                )
+                                SkipIcon(forward = false, seconds = settings.skipSeconds, size = 22.dp * s)
                             }
                             PlayPauseButton(
                                 isPlaying = isPlaying,
@@ -1441,11 +1441,7 @@ internal fun PlayerPanels(
                                 onClick = onTogglePlay,
                             )
                             BouncyTonalButton(onClick = onForward, size = 44.dp * s, animations = settings.animations, style = settings.playerButtons) {
-                                Icon(
-                                    AppIcons.Forward5,
-                                    contentDescription = stringResource(R.string.cd_forward_5),
-                                    modifier = Modifier.size(22.dp * s),
-                                )
+                                SkipIcon(forward = true, seconds = settings.skipSeconds, size = 22.dp * s)
                             }
                         }
 
@@ -1526,6 +1522,36 @@ internal fun PlayerPanels(
                 }
                 }
             }
+        }
+    }
+}
+
+/** Icono de salto: el 5 de siempre, o la flecha de repetir con los segundos escritos dentro */
+@Composable
+private fun SkipIcon(forward: Boolean, seconds: Int, size: Dp, tint: Color = LocalContentColor.current) {
+    if (seconds == 5) {
+        Icon(
+            if (forward) AppIcons.Forward5 else AppIcons.Replay5,
+            contentDescription = null,
+            modifier = Modifier.size(size),
+            tint = tint,
+        )
+    } else {
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            Icon(
+                AppIcons.Replay,
+                contentDescription = null,
+                modifier = Modifier
+                    .size(size)
+                    .graphicsLayer { scaleX = if (forward) -1f else 1f },
+                tint = tint,
+            )
+            Text(
+                seconds.toString(),
+                color = tint,
+                fontSize = (size.value * 0.34f).sp,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
@@ -1646,7 +1672,7 @@ private fun GlassPanel(
                 .fillMaxWidth()
                 .glassSurface(
                     state = bd,
-                    tint = scheme.surfaceContainerHigh.copy(alpha = 0.55f),
+                    tint = scheme.surfaceContainerHigh.copy(alpha = (0.55f * LocalGlassStrength.current).coerceIn(0f, 0.95f)),
                     fallback = scheme.surfaceContainerHigh,
                     corner = corner,
                     extendBottom = extendBottom,

@@ -16,6 +16,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.LinearEasing
+import com.GalleryYou.Pixel.ui.components.LocalGlassStrength
+import com.GalleryYou.Pixel.ui.components.LocalShowDuration
 import com.GalleryYou.Pixel.ui.components.LocalUiGlass
 import com.GalleryYou.Pixel.ui.home.MoveSheet
 import android.Manifest
@@ -287,6 +289,8 @@ fun GaleriaApp(settings: AppSettings) {
         LocalAnimations provides settings.animations,
         LocalHapticsLevel provides settings.hapticsLevel,
         LocalUiGlass provides settings.uiGlass,
+        LocalShowDuration provides settings.showDuration,
+        LocalGlassStrength provides settings.glassStrength / 100f,
     ) {
         val openAppSettings = {
             context.startActivity(
@@ -350,10 +354,11 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
         onDispose { owner?.lifecycle?.removeObserver(observer) }
     }
 
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(settings.startTab) }
     var filterMode by rememberSaveable { mutableIntStateOf(0) }
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(settings.showFilters) { if (!settings.showFilters) filterMode = 0 }
     var openAlbumId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selected by remember { mutableStateOf<Set<Uri>>(emptySet()) }
     var trashSelectionActive by remember { mutableStateOf(false) }
@@ -588,7 +593,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
     val navTabs = listOf(
         HomeNavTab(0, stringResource(R.string.nav_photos), Icons.Rounded.PhotoLibrary, Icons.Outlined.PhotoLibrary),
         HomeNavTab(1, stringResource(R.string.nav_albums), Icons.Rounded.Folder, Icons.Outlined.Folder),
-        HomeNavTab(2, stringResource(R.string.nav_trash), Icons.Rounded.Delete, Icons.Outlined.Delete, trash.size),
+        HomeNavTab(2, stringResource(R.string.nav_trash), Icons.Rounded.Delete, Icons.Outlined.Delete, if (settings.showTrashBadge) trash.size else 0),
         HomeNavTab(3, stringResource(R.string.nav_settings), Icons.Rounded.Settings, Icons.Outlined.Settings),
     )
 
@@ -712,6 +717,7 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                             header = {
                                                 PhotosHomeHeader(
                                                     showGreeting = settings.showGreeting,
+                                                    showFilters = settings.showFilters,
                                                     itemCount = filtered.size,
                                                     filterMode = filterMode,
                                                     onFilterChange = { filterMode = it },
@@ -962,12 +968,13 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                 if (glassBar) {
                                     val docked = navType == 3
                                     val wide = docked || navType == 6
+                                    val glassK = settings.glassStrength / 100f
                                     val navCorner = if (docked) 28.dp else 24.dp * (settings.navSize / 100f) + 8.dp
                                     val barShape = RoundedCornerShape(navCorner)
                                     val scrimShape = if (docked) RoundedCornerShape(topStart = navCorner, topEnd = navCorner) else barShape
                                     // Velo suave para que los iconos se lean aunque detrás haya una foto clara u oscura
                                     val navScrim = when (navType) {
-                                        1, 2, 3 -> if (navDark) Color.Black.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.30f)
+                                        1, 2, 3 -> if (navDark) Color.Black.copy(alpha = (0.22f * glassK).coerceIn(0f, 0.6f)) else Color.White.copy(alpha = (0.30f * glassK).coerceIn(0f, 0.7f))
                                         else -> Color.Transparent
                                     }
                                     val neonShift = if (navType == 8) {
@@ -984,8 +991,8 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                         1, 2, 3, 7, 8 -> Modifier
                                             .glassSurface(
                                                 state = navBackdrop,
-                                                tint = if (navType == 7 || navType == 8) Color.Black.copy(alpha = 0.55f)
-                                                else navGlassScheme.surfaceContainer.copy(alpha = if (navType == 2) 0.45f else 0.62f),
+                                                tint = if (navType == 7 || navType == 8) Color.Black.copy(alpha = (0.55f * glassK).coerceIn(0f, 0.9f))
+                                                else navGlassScheme.surfaceContainer.copy(alpha = ((if (navType == 2) 0.45f else 0.62f) * glassK).coerceIn(0f, 0.95f)),
                                                 fallback = navGlassScheme.surfaceContainer,
                                                 corner = navCorner,
                                                 extendBottom = docked,

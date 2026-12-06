@@ -456,6 +456,23 @@
     <string name="player_buttons_m3">Material 3</string>
     <string name="player_buttons_glass">Glass</string>
     <string name="player_buttons_classic">Classic</string>
+    <string name="settings_skip_seconds">Skip interval</string>
+    <string name="settings_skip_seconds_desc">Seconds jumped by the skip buttons and the double tap</string>
+    <string name="settings_loop_video">Loop videos</string>
+    <string name="settings_loop_video_desc">Restart a video automatically when it ends</string>
+    <string name="settings_video_corner">Video corners</string>
+    <string name="settings_video_corner_desc">Rounding of the video frame in the player (0 = square)</string>
+    <string name="settings_section_home">Home screen</string>
+    <string name="settings_start_tab">Start tab</string>
+    <string name="settings_start_tab_desc">The tab that opens when you launch the app</string>
+    <string name="settings_show_filters">Filter bar</string>
+    <string name="settings_show_filters_desc">Show the All / Photos / Videos bar on the home screen</string>
+    <string name="settings_show_duration">Video duration</string>
+    <string name="settings_show_duration_desc">Write the duration on video thumbnails (the play icon always stays)</string>
+    <string name="settings_glass_strength">Glass intensity</string>
+    <string name="settings_glass_strength_desc">How frosted the glass of the bar, player and buttons looks</string>
+    <string name="settings_trash_badge">Trash counter</string>
+    <string name="settings_trash_badge_desc">Show the number of items on the trash icon</string>
     <string name="settings_player_glass">Player blur</string>
     <string name="settings_player_glass_desc">Progress and button bars are glass that blurs the video behind them (needs blur on, Android 12+)</string>
 </resources>
