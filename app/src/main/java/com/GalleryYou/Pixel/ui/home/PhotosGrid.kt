@@ -82,6 +82,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.graphics.vector.ImageVector
 import coil.compose.AsyncImage
 import com.GalleryYou.Pixel.LocalThumbRegistry
 import com.GalleryYou.Pixel.Motion
@@ -178,6 +184,8 @@ internal fun PhotosHomeHeader(
                 colors = IconButtonDefaults.iconButtonColors(
                     containerColor = if (searchActive) {
                         MaterialTheme.colorScheme.primaryContainer
+                    } else if (LocalUiGlass.current) {
+                        Color.Transparent
                     } else {
                         MaterialTheme.colorScheme.surfaceContainerHigh
                     },
@@ -187,7 +195,15 @@ internal fun PhotosHomeHeader(
                         MaterialTheme.colorScheme.onSurface
                     },
                 ),
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier
+                    .size(44.dp)
+                    .then(
+                        if (LocalUiGlass.current && !searchActive) {
+                            Modifier.glassLook(CircleShape, tint = MaterialTheme.colorScheme.onSurface, tintAlpha = 0.08f)
+                        } else {
+                            Modifier
+                        },
+                    ),
             ) {
                 Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.home_search_photos))
             }
@@ -206,46 +222,75 @@ internal fun PhotosHomeHeader(
             Triple(1, stringResource(R.string.filter_photos), Icons.Rounded.Image),
             Triple(2, stringResource(R.string.filter_videos), Icons.Rounded.Videocam),
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        ) {
-            filters.forEachIndexed { index, (id, label, icon) ->
-                val checked = filterMode == id
-                val glassUi = LocalUiGlass.current
-                ToggleButton(
-                    checked = checked,
-                    onCheckedChange = {
-                        if (!checked) {
-                            haptics.tick()
-                            onFilterChange(id)
-                        }
-                    },
+        FloatingFilterBar(
+            filters = filters,
+            selected = filterMode,
+            onSelect = {
+                haptics.tick()
+                onFilterChange(it)
+            },
+        )
+    }
+}
+
+/** Barra de filtros flotante: una sola cápsula de cristal con un indicador que se desliza */
+@Composable
+private fun FloatingFilterBar(
+    filters: List<Triple<Int, String, ImageVector>>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val selectedIndex = filters.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .glassLook(CircleShape, tint = scheme.onSurface, tintAlpha = 0.08f, fallback = scheme.surfaceContainerHigh)
+            .padding(4.dp),
+    ) {
+        val itemWidth = maxWidth / filters.size
+        val indicatorX by animateDpAsState(
+            targetValue = itemWidth * selectedIndex,
+            animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
+            label = "filterIndicator",
+        )
+        Box(
+            Modifier
+                .offset(x = indicatorX)
+                .width(itemWidth)
+                .fillMaxHeight()
+                .glassLook(CircleShape, tint = scheme.primaryContainer, tintAlpha = 0.95f, fallback = scheme.primaryContainer),
+        )
+        Row(Modifier.fillMaxSize()) {
+            filters.forEach { (id, label, icon) ->
+                val checked = id == selected
+                val fg by animateColorAsState(
+                    targetValue = if (checked) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                    label = "filterFg",
+                )
+                Row(
                     modifier = Modifier
                         .weight(1f)
-                        .glassPress()
-                        .then(
-                            if (glassUi) {
-                                Modifier.glassLook(RoundedCornerShape(50), tint = MaterialTheme.colorScheme.surfaceContainerHigh, tintAlpha = 0.6f)
-                            } else {
-                                Modifier
-                            },
-                        ),
-                    shapes = when (index) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        filters.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
-                    colors = ToggleButtonDefaults.colors(
-                        containerColor = if (glassUi) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        checkedContainerColor = if (glassUi) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f) else MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { if (!checked) onSelect(id) },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
                 ) {
-                    Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = fg)
                     Spacer(Modifier.width(6.dp))
-                    Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        label,
+                        color = fg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
             }
         }

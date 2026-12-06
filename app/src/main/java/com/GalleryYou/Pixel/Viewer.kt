@@ -1,5 +1,7 @@
 package com.GalleryYou.Pixel
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.draw.drawBehind
 import com.GalleryYou.Pixel.data.AppSettings
 import com.GalleryYou.Pixel.data.LocalGalleryLoader
 import com.GalleryYou.Pixel.data.MediaFile
@@ -279,8 +281,8 @@ fun ViewerScreen(
     var topBarPx by remember { mutableIntStateOf(0) }
     var panelPx by remember { mutableIntStateOf(0) }
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val topReserve = with(density) { topBarPx.toDp() } + 7.dp
-    val bottomReserve = (if (panelPx > 0) with(density) { panelPx.toDp() } else navBottom + 140.dp) + 15.dp
+    val topReserve = with(density) { topBarPx.toDp() } + 10.dp
+    val bottomReserve = (if (panelPx > 0) with(density) { panelPx.toDp() } else navBottom + 140.dp) + 10.dp
     val stageTop by animateDpAsState(
         targetValue = if (chrome) topReserve else 0.dp,
         animationSpec = motion(settings.animations),
@@ -439,9 +441,10 @@ fun ViewerScreen(
                             active = pagerState.settledPage == page,
                             chrome = chrome,
                             settings = settings,
-                            // XLC: el vídeo ocupa toda la pantalla; los controles flotan encima
-                            topPad = 0.dp,
-                            bottomPad = 0.dp,
+                            // El vídeo se centra entre los botones de arriba y los controles (sin taparse);
+                            // al ocultar los controles vuelve a ocupar toda la pantalla
+                            topPad = stageTop,
+                            bottomPad = stageBottom,
                             panelContent = panelContent,
                             onPanelHeight = { panelPx = it },
                             onTap = { chrome = !chrome },
@@ -488,15 +491,18 @@ fun ViewerScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         val uiGlass = LocalUiGlass.current
+                        val glassTint = if (topContent.luminance() > 0.5f) Color.Black else Color.White
+                        val glassAlpha = if (glassTint == Color.Black) 0.34f else 0.42f
+                        val pillContent = if (uiGlass) topContent else colors.onSurface
                         if (uiGlass) {
                             IconButton(
                                 onClick = onClose,
                                 modifier = Modifier
                                     .size(44.dp)
                                     .glassPress()
-                                    .glassLook(CircleShape, tint = colors.surfaceContainerHigh, tintAlpha = 0.62f),
+                                    .glassLook(CircleShape, tint = glassTint, tintAlpha = glassAlpha),
                             ) {
-                                Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.cd_back), tint = colors.onSurface)
+                                Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.cd_back), tint = topContent)
                             }
                         } else {
                             androidx.compose.material3.FilledTonalIconButton(
@@ -509,12 +515,12 @@ fun ViewerScreen(
                         Surface(
                             shape = RoundedCornerShape(22.dp),
                             color = if (uiGlass) Color.Transparent else colors.surfaceContainerHigh,
-                            contentColor = colors.onSurface,
+                            contentColor = pillContent,
                             tonalElevation = if (uiGlass) 0.dp else 2.dp,
                             modifier = Modifier
                                 .weight(1f, fill = false)
                                 .then(
-                                    if (uiGlass) Modifier.glassLook(RoundedCornerShape(22.dp), tint = colors.surfaceContainerHigh, tintAlpha = 0.62f)
+                                    if (uiGlass) Modifier.glassLook(RoundedCornerShape(22.dp), tint = glassTint, tintAlpha = glassAlpha)
                                     else Modifier,
                                 ),
                         ) {
@@ -528,7 +534,7 @@ fun ViewerScreen(
                                 Text(
                                     formatDateSkeleton(current.dateMillis, "jm") +
                                         if (current.isVideo) "  ·  " + formatDuration(current.durationMs) else "",
-                                    color = colors.onSurfaceVariant,
+                                    color = if (uiGlass) topContent.copy(alpha = 0.72f) else colors.onSurfaceVariant,
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                 )
@@ -538,10 +544,10 @@ fun ViewerScreen(
                         Surface(
                             shape = RoundedCornerShape(22.dp),
                             color = if (uiGlass) Color.Transparent else colors.surfaceContainerHigh,
-                            contentColor = colors.onSurface,
+                            contentColor = pillContent,
                             tonalElevation = if (uiGlass) 0.dp else 2.dp,
                             modifier = if (uiGlass) {
-                                Modifier.glassLook(RoundedCornerShape(22.dp), tint = colors.surfaceContainerHigh, tintAlpha = 0.62f)
+                                Modifier.glassLook(RoundedCornerShape(22.dp), tint = glassTint, tintAlpha = glassAlpha)
                             } else {
                                 Modifier
                             },
@@ -1040,6 +1046,22 @@ private fun VideoPlayerContent(
 
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().backdropSource(playerBackdrop)) {
+        if (settings.playerGlass && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && settings.blur > 0) {
+            // Lo que desenfocan las tarjetas de cristal: la miniatura difuminada que rodea al vídeo
+            AsyncImage(
+                model = thumbRequest(m.uri, 256),
+                imageLoader = LocalGalleryLoader.current,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = 1.35f
+                        scaleY = 1.35f
+                    }
+                    .blur(44.dp, BlurredEdgeTreatment.Unbounded),
+            )
+        }
         VideoStage(
             aspect = aspect,
             settings = settings,
@@ -1352,16 +1374,32 @@ internal fun PlayerPanels(
                     val narrow = maxWidth < 300.dp
                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                            androidx.compose.material3.FilledTonalButton(
-                                onClick = { speedMenu = true },
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = if (narrow) 10.dp else 14.dp),
-                                modifier = Modifier.height(36.dp * s),
-                            ) {
+                            val speedContent: @Composable RowScope.() -> Unit = {
                                 if (!narrow) {
                                     Icon(AppIcons.Speed, contentDescription = null, modifier = Modifier.size(18.dp * s))
                                     Spacer(Modifier.width(6.dp))
                                 }
                                 Text(speedLabel(speed), style = MaterialTheme.typography.labelLarge.scaled(s))
+                            }
+                            if (LocalUiGlass.current) {
+                                Row(
+                                    Modifier
+                                        .height(36.dp * s)
+                                        .glassPress()
+                                        .glassLook(CircleShape, tint = Color.White, tintAlpha = 0.14f)
+                                        .clip(CircleShape)
+                                        .clickable { speedMenu = true }
+                                        .padding(horizontal = if (narrow) 10.dp else 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    content = speedContent,
+                                )
+                            } else {
+                                androidx.compose.material3.FilledTonalButton(
+                                    onClick = { speedMenu = true },
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = if (narrow) 10.dp else 14.dp),
+                                    modifier = Modifier.height(36.dp * s),
+                                    content = speedContent,
+                                )
                             }
                             DropdownMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
                                 listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { opt ->
@@ -1413,6 +1451,18 @@ internal fun PlayerPanels(
                             horizontalArrangement = Arrangement.End,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            if (LocalUiGlass.current) {
+                                GlassToggleButton(checked = fillScreen, onToggle = onFill, size = 40.dp * s, checkedTint = scheme.secondary) {
+                                    Icon(AppIcons.Frame, contentDescription = null, modifier = Modifier.size(22.dp * s))
+                                }
+                                GlassToggleButton(checked = muted, onToggle = onMute, size = 40.dp * s, checkedTint = scheme.error) {
+                                    Icon(
+                                        if (muted) AppIcons.VolumeOff else AppIcons.VolumeUp,
+                                        contentDescription = stringResource(if (muted) R.string.cd_unmute else R.string.cd_mute),
+                                        modifier = Modifier.size(22.dp * s),
+                                    )
+                                }
+                            } else {
                             androidx.compose.material3.IconToggleButton(
                                 checked = fillScreen,
                                 onCheckedChange = { onFill() },
@@ -1439,6 +1489,7 @@ internal fun PlayerPanels(
                                     modifier = Modifier.size(22.dp * s),
                                 )
                             }
+                            }
                         }
                     }
                 }
@@ -1463,15 +1514,64 @@ private fun BouncyTonalButton(
         animationSpec = spring(dampingRatio = 0.4f, stiffness = 650f),
         label = "tonalPress",
     )
-    androidx.compose.material3.FilledTonalIconButton(
-        onClick = onClick,
-        interactionSource = interaction,
+    if (LocalUiGlass.current) {
+        Box(
+            modifier = Modifier
+                .size(size)
+                .graphicsLayer {
+                    scaleX = sc
+                    scaleY = sc
+                }
+                .glassLook(CircleShape, tint = Color.White, tintAlpha = if (pressed) 0.26f else 0.14f)
+                .clip(CircleShape)
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) { content() }
+    } else {
+        androidx.compose.material3.FilledTonalIconButton(
+            onClick = onClick,
+            interactionSource = interaction,
+            modifier = Modifier
+                .size(size)
+                .graphicsLayer {
+                    scaleX = sc
+                    scaleY = sc
+                },
+        ) { content() }
+    }
+}
+
+/** Botón redondo de cristal que se enciende al activarse (pantalla completa, silencio) */
+@Composable
+private fun GlassToggleButton(
+    checked: Boolean,
+    onToggle: () -> Unit,
+    size: Dp,
+    checkedTint: Color,
+    content: @Composable () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val sc by animateFloatAsState(
+        targetValue = if (pressed) 0.86f else 1f,
+        animationSpec = spring(dampingRatio = 0.45f, stiffness = 600f),
+        label = "glassToggle",
+    )
+    Box(
         modifier = Modifier
             .size(size)
             .graphicsLayer {
                 scaleX = sc
                 scaleY = sc
-            },
+            }
+            .glassLook(
+                CircleShape,
+                tint = if (checked) checkedTint else Color.White,
+                tintAlpha = if (checked) 0.55f else 0.10f,
+            )
+            .clip(CircleShape)
+            .clickable(interactionSource = interaction, indication = null, onClick = onToggle),
+        contentAlignment = Alignment.Center,
     ) { content() }
 }
 
@@ -1609,17 +1709,7 @@ private fun PlayPauseButton(
         animationSpec = if (animations) spring(dampingRatio = 0.5f, stiffness = 400f) else tween(0),
         label = "playMorph",
     )
-    FilledIconButton(
-        onClick = onClick,
-        interactionSource = interaction,
-        shape = RoundedCornerShape(corner),
-        modifier = Modifier
-            .size(60.dp * scale)
-            .graphicsLayer {
-                scaleX = pressScale
-                scaleY = pressScale
-            },
-    ) {
+    val iconContent: @Composable () -> Unit = {
         // Chihiro no olvida su nombre ni este valor
         AnimatedContent(
             targetState = state,
@@ -1642,6 +1732,46 @@ private fun PlayPauseButton(
                 modifier = Modifier.size(30.dp * scale),
             )
         }
+    }
+    if (LocalUiGlass.current) {
+        val scheme = MaterialTheme.colorScheme
+        val shape = RoundedCornerShape(corner)
+        Box(
+            modifier = Modifier
+                .size(60.dp * scale)
+                .graphicsLayer {
+                    scaleX = pressScale
+                    scaleY = pressScale
+                }
+                .drawBehind {
+                    // Resplandor suave del color principal alrededor del botón
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            listOf(scheme.primary.copy(alpha = if (isPlaying) 0.22f else 0.38f), Color.Transparent),
+                            radius = size.minDimension * 0.85f,
+                        ),
+                        radius = size.minDimension * 0.85f,
+                    )
+                }
+                .glassLook(shape, tint = scheme.primary, tintAlpha = 1f)
+                .clip(shape)
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides scheme.onPrimary) { iconContent() }
+        }
+    } else {
+        FilledIconButton(
+            onClick = onClick,
+            interactionSource = interaction,
+            shape = RoundedCornerShape(corner),
+            modifier = Modifier
+                .size(60.dp * scale)
+                .graphicsLayer {
+                    scaleX = pressScale
+                    scaleY = pressScale
+                },
+        ) { iconContent() }
     }
 }
 

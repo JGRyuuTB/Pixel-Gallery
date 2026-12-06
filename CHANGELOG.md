@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 1.25.0
+
+- 🎬 **El vídeo queda centrado entre los botones de arriba y los controles**: ya no se monta sobre la barra de progreso ni toca los botones superiores. Al ocultar los controles, el vídeo vuelve a ocupar toda la pantalla con una animación suave.
+- 🕹️ **Botones del reproductor renovados** (con la interfaz Liquid Glass activa): play con brillo de cristal, resplandor y forma que cambia al pausar; adelantar y retroceder, velocidad, pantalla completa y silencio como botones de cristal que se hunden con rebote y se encienden al activarse.
+- 🪟 Las tarjetas del reproductor ahora desenfocan la miniatura difuminada que rodea al vídeo, así que el cristal se nota aunque ya no haya vídeo debajo.
+- 🧭 **Barra de filtros Todo / Fotos / Vídeos flotante**: una sola cápsula de cristal con un indicador que se desliza, sin los botones grises ni el doble borde.
+- 🔧 Cristal de la interfaz corregido: **ya no se aplica en Ajustes**, la barra superior del visor usa un cristal oscuro o claro según lo que haya detrás (sin el gris) y los reflejos son más finos.
+
 ## 1.24.0
 
 - ✨ **Ajustes con animaciones**: las páginas se abren y se cierran deslizándose con rebote y fundido, el menú de atrás se aleja un poco, los submenús cambian con un deslizamiento suave y cada sección aparece subiendo.

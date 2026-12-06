@@ -769,11 +769,13 @@ fun GalleryRoot(settings: AppSettings, updater: Updater) {
                                         onSelectionActiveChange = { trashSelectionActive = it },
                                     )
 
-                                    else -> SettingsScreen(
-                                        settings = settings,
-                                        updater = updater,
-                                        onBack = { tab = 0 },
-                                    )
+                                    else -> CompositionLocalProvider(LocalUiGlass provides false) {
+                                        SettingsScreen(
+                                            settings = settings,
+                                            updater = updater,
+                                            onBack = { tab = 0 },
+                                        )
+                                    }
                                 }
                             }
                         }

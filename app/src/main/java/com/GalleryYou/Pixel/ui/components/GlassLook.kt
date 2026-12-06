@@ -37,7 +37,7 @@ fun DrawScope.drawGlassHighlights(outline: Outline, width: Float, height: Float)
     drawOutline(
         outline = outline,
         brush = Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.15f), Color.Transparent),
+            listOf(Color.White.copy(alpha = 0.12f), Color.Transparent),
             startY = 0f,
             endY = height * 0.55f,
         ),
@@ -45,11 +45,11 @@ fun DrawScope.drawGlassHighlights(outline: Outline, width: Float, height: Float)
     drawOutline(
         outline = outline,
         brush = Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.32f)),
+            listOf(Color.White.copy(alpha = 0.50f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.28f)),
             start = Offset.Zero,
             end = Offset(width, height),
         ),
-        style = Stroke(width = 1.dp.toPx()),
+        style = Stroke(width = 0.9.dp.toPx()),
     )
 }
 
